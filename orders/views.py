@@ -2436,6 +2436,81 @@ def send_quotation_email_internal(request, pk):
 @login_required
 @staff_required
 def staff_sales_dashboard(request):
-    return render(request, "orders/staff_sales_dashboard.html")
+    """
+    Sales workspace dashboard.
+
+    This view is read-only. It reports order activity and does not create
+    or modify orders, invoices, payments, TradeAssist allocations or ledgers.
+    """
+    from django.apps import apps
+    from datetime import date, timedelta
+
+    today = timezone.localdate()
+    start_date = today - timedelta(days=6)
+
+    # Base order queryset: use submitted_at, which is already used by the
+    # Order Register, and keep the dashboard independent of payment workflows.
+    orders = (
+        Order.objects
+        .select_related("client")
+        .order_by("-submitted_at")
+    )
+
+    total_orders = orders.count()
+
+    # This is the value of orders, not a cash-received/paid-invoice figure.
+    order_value = orders.aggregate(
+        total=Coalesce(
+            Sum("grand_total_inc"),
+            Value(Decimal("0.00")),
+            output_field=DecimalField(max_digits=14, decimal_places=2),
+        )
+    )["total"]
+
+    total_clients = Client.objects.count()
+
+    # Resolve Prospect by model class name so this view does not hard-code
+    # an assumed Django app label. If the model is not installed, show zero.
+    total_prospects = 0
+    for model in apps.get_models():
+        if model.__name__.lower() == "prospect":
+            total_prospects = model._default_manager.count()
+            break
+
+    recent_orders = orders[:8]
+
+    # Seven-day trend, including zero-order days.
+    daily_counts = {
+        row["day"]: row["total"]
+        for row in (
+            orders.filter(
+                submitted_at__date__gte=start_date,
+                submitted_at__date__lte=today,
+            )
+            .values(day=F("submitted_at__date"))
+            .annotate(total=Count("id"))
+        )
+    }
+
+    sales_labels = []
+    sales_data = []
+    for offset in range(7):
+        day = start_date + timedelta(days=offset)
+        sales_labels.append(day.strftime("%a %d"))
+        sales_data.append(daily_counts.get(day, 0))
+
+    context = {
+        "total_orders": total_orders,
+        "order_value": order_value,
+        "total_prospects": total_prospects,
+        "total_clients": total_clients,
+        "recent_orders": recent_orders,
+        "sales_labels": json.dumps(sales_labels),
+        "sales_data": json.dumps(sales_data),
+        "dashboard_start_date": start_date,
+        "dashboard_end_date": today,
+    }
+
+    return render(request, "orders/staff_sales_dashboard.html", context)
 
 

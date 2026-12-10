@@ -56,6 +56,129 @@
       .navbar.d-lg-none { position:fixed; top:0; left:0; right:0; z-index:1040; }
       .content { margin-top:var(--mobile-nav-h); height:calc(100vh - var(--mobile-nav-h)); overflow:auto; -webkit-overflow-scrolling:touch; }
     }
+
+    /* TDM client profile — aligned with the Leads and Clients register */
+    :root {
+      --tdm-green: #0b5c39;
+      --tdm-green-dark: #08452b;
+      --tdm-green-soft: #e9f7f0;
+      --tdm-border: #e5e9e7;
+      --tdm-muted: #68736e;
+      --tdm-page: #f5f7f6;
+    }
+    body { background: var(--tdm-page); color: #24312b; }
+    .sidebar-skin { background: var(--tdm-green); }
+    .content { background: var(--tdm-page); padding: 24px; }
+    .content > .container { max-width: 1500px; }
+    .card {
+      border: 1px solid var(--tdm-border);
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(20, 45, 32, .045);
+      overflow: hidden;
+    }
+    .card-header {
+      background: #fff;
+      border-bottom: 1px solid var(--tdm-border);
+      color: #26372e;
+      padding: 14px 18px;
+    }
+    .card-body { padding: 18px; }
+    .content h2 { color: #1e3026; letter-spacing: -.025em; }
+    .content .text-muted { color: var(--tdm-muted) !important; }
+    .content .btn-primary {
+      background: var(--tdm-green);
+      border-color: var(--tdm-green);
+    }
+    .content .btn-primary:hover {
+      background: var(--tdm-green-dark);
+      border-color: var(--tdm-green-dark);
+    }
+    .content .btn-outline-primary {
+      color: var(--tdm-green);
+      border-color: var(--tdm-green);
+    }
+    .content .btn-outline-primary:hover {
+      color: #fff;
+      background: var(--tdm-green);
+      border-color: var(--tdm-green);
+    }
+    .badge-cat {
+      background: var(--tdm-green-soft);
+      color: var(--tdm-green);
+      border: 1px solid #cfe9df;
+      font-weight: 600;
+      padding: .4rem .55rem;
+    }
+    .content .nav-tabs {
+      border-bottom: 1px solid var(--tdm-border);
+      gap: 4px;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      overflow-y: hidden;
+      scrollbar-width: thin;
+    }
+    .content .nav-tabs .nav-link {
+      color: #59665f;
+      white-space: nowrap;
+      border: 0;
+      border-bottom: 3px solid transparent;
+      border-radius: 8px 8px 0 0;
+      padding: 11px 15px;
+    }
+    .content .nav-tabs .nav-link.active {
+      color: var(--tdm-green);
+      background: transparent;
+      border-bottom-color: var(--tdm-green);
+      font-weight: 700;
+    }
+    .content .table thead th {
+      color: #526158;
+      font-size: .76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .035em;
+      white-space: nowrap;
+    }
+    .content .table td { vertical-align: middle; }
+    .content .progress { background: #e8eeea; border-radius: 99px; }
+    .content .progress-bar { background: var(--tdm-green); }
+    .client-kpi .card-body { min-height: 92px; }
+    .client-kpi .kpi-value { overflow-wrap: anywhere; }
+    .client-section-label {
+      color: var(--tdm-green);
+      font-size: .72rem;
+      font-weight: 800;
+      letter-spacing: .07em;
+      text-transform: uppercase;
+    }
+    @media (max-width: 991.98px) {
+      .content {
+        padding: 16px 12px 28px;
+        margin-top: var(--mobile-nav-h);
+        height: calc(100vh - var(--mobile-nav-h));
+      }
+      .content > .container { padding-left: 0; padding-right: 0; }
+      .content .nav-tabs { margin-right: -2px; }
+      .content .nav-tabs .nav-link { padding: 10px 12px; font-size: .9rem; }
+      .content .card-body { padding: 15px; }
+      .client-page-header {
+        display: flex !important;
+        flex-direction: column;
+        align-items: stretch !important;
+        gap: 10px;
+      }
+      .client-page-header .client-status { text-align: left !important; }
+      .client-kpi > [class*="col-"] { flex: 0 0 50%; max-width: 50%; }
+    }
+    @media (max-width: 575.98px) {
+      .content { padding-left: 10px; padding-right: 10px; }
+      .client-kpi > [class*="col-"] { flex: 0 0 100%; max-width: 100%; }
+      .content .btn { min-height: 40px; }
+      .content .btn-sm { padding: .5rem .75rem; }
+      .content .table { min-width: 560px; }
+      .content .table-responsive { border-radius: 0 0 12px 12px; }
+    }
+
   </style>
 </head>
 <body>
@@ -698,7 +821,7 @@
       <div class="container">
 
         <!-- ================= HEADER ================= -->
-        <div class="d-flex justify-content-between align-items-start mb-4">
+        <div class="d-flex justify-content-between align-items-start mb-4 client-page-header">
           <div>
             <h2 class="fw-semibold mb-1">
               {{ client.organization|default:client.name }}
@@ -710,7 +833,7 @@
             </div>
           </div>
 
-          <div class="text-end">
+          <div class="text-end client-status">
             <span class="badge 
               {% if client.status == 'ACTIVE' %}bg-success
               {% elif client.status == 'INACTIVE' %}bg-secondary
@@ -721,12 +844,12 @@
         </div>
 
         <!-- ================= KPI ROW ================= -->
-        <div class="row g-3 mb-4 justify-content-between">
+        <div class="row g-3 mb-4 justify-content-between client-kpi">
 
           <div class="col-lg-2 col-md-4 col-sm-6">
             <div class="card p-3 h-100">
               <div class="text-muted small">Days Active</div>
-              <div class="fs-5 fw-semibold">
+              <div class="fs-5 fw-semibold kpi-value">
                 {{ days_active }} days
               </div>
             </div>
@@ -735,7 +858,7 @@
           <div class="col-lg-2 col-md-4 col-sm-6">
             <div class="card p-3 h-100">
               <div class="text-muted small">Total Spend</div>
-              <div class="fs-5 fw-semibold">
+              <div class="fs-5 fw-semibold kpi-value">
                 R{{ total_spend|floatformat:2|intcomma }}
               </div>
             </div>
@@ -744,7 +867,7 @@
           <div class="col-lg-2 col-md-4 col-sm-6">
             <div class="card p-3 h-100">
               <div class="text-muted small">Account Type</div>
-              <div class="fs-5 fw-semibold">
+              <div class="fs-5 fw-semibold kpi-value">
                 {{ client.get_account_type_display }}
               </div>
             </div>
@@ -753,7 +876,7 @@
           <div class="col-lg-2 col-md-4 col-sm-6">
             <div class="card p-3 h-100">
               <div class="text-muted small">Compliance</div>
-              <div class="fs-5 fw-semibold">
+              <div class="fs-5 fw-semibold kpi-value">
                 {% if compliance %}
                   {{ compliance.vetting_status }}
                 {% else %}
@@ -766,7 +889,7 @@
           <div class="col-lg-2 col-md-4 col-sm-6">
             <div class="card p-3 h-100">
               <div class="text-muted small">Spend Rank</div>
-              <div class="fs-5 fw-semibold">
+              <div class="fs-5 fw-semibold kpi-value">
                 #{{ spend_rank }} of {{ total_clients }}
               </div>
             </div>
@@ -778,7 +901,7 @@
         </div>
 
         <!-- ================= TABS ================= -->
-        <ul class="nav nav-tabs mb-4" role="tablist">
+        <ul class="nav nav-tabs mb-4 client-tabs" role="tablist">
           <li class="nav-item">
             <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#overview">
               Overview
@@ -1390,7 +1513,7 @@
                     <div class="col-md-4">
                       <div class="card h-100 p-3">
                         <div class="text-muted small">Approved Buying Power</div>
-                        <div class="fs-5 fw-semibold">
+                        <div class="fs-5 fw-semibold kpi-value">
                           R{{ trade_assist_account.credit_limit|default:0|floatformat:2|intcomma }}
                         </div>
                       </div>

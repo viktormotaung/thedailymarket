@@ -1013,23 +1013,28 @@ def prospect_sample_request_action(request, pk: int):
     return redirect("staff-prospect-detail", pk=sample_request.prospect_id)
 
 
+# Replace the existing client_dashboard() function with this function.
+# Ensure Count is imported from django.db.models.
+
 @login_required
 @staff_required
 def client_dashboard(request):
+    """
+    Client management dashboard.
 
+    Territory distribution and map markers intentionally include ACTIVE
+    clients only. Prospects remain available for the prospect KPIs.
+    """
     today = timezone.now()
-    start_of_month = today.replace(day=1)
+    start_of_month = today.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
 
     # --------------------------------------------------
-    # PROSPECTS THIS MONTH
+    # PROSPECT KPIs
     # --------------------------------------------------
     prospects_this_month = Prospect.objects.filter(
         created_at__gte=start_of_month
     ).count()
 
-    # --------------------------------------------------
-    # CONVERSION RATE
-    # --------------------------------------------------
     total_prospects = Prospect.objects.count()
 
     won_prospects = Prospect.objects.filter(
@@ -1038,130 +1043,64 @@ def client_dashboard(request):
 
     conversion_rate = round(
         (won_prospects / total_prospects * 100),
-        1
+        1,
     ) if total_prospects else 0
 
     # --------------------------------------------------
-    # CLIENT TOTALS
+    # ACTIVE CLIENT TOTALS
     # --------------------------------------------------
+    active_client_qs = Client.objects.filter(status="ACTIVE")
+
+    active_clients = active_client_qs.count()
     total_clients = Client.objects.count()
-
-    active_clients = Client.objects.filter(
-        status="ACTIVE"
-    ).count()
-
-    inactive_clients = Client.objects.filter(
-        status="INACTIVE"
-    ).count()
+    inactive_clients = Client.objects.filter(status="INACTIVE").count()
 
     # --------------------------------------------------
-    # CLIENT AREA BREAKDOWN
+    # ACTIVE CLIENTS BY TERRITORY
     # --------------------------------------------------
-    area_summary = (
-        Client.objects
-        .values("area")
+    territory_summary = (
+        active_client_qs
+        .filter(territory__isnull=False)
+        .values("territory__name")
         .annotate(total=Count("id"))
-        .order_by("-total")
+        .order_by("-total", "territory__name")
     )
 
-    area_percentages = []
+    clients_without_territory = active_client_qs.filter(territory__isnull=True).count()
 
-    for row in area_summary:
-
-        pct = round(
-            (row["total"] / total_clients * 100),
-            1
-        ) if total_clients else 0
-
-        area_percentages.append(
-            {
-                "area": row["area"],
-                "count": row["total"],
-                "percent": pct,
-            }
-        )
+    territory_percentages = []
+    for row in territory_summary:
+        territory_percentages.append({
+            "territory": row["territory__name"],
+            "count": row["total"],
+            "percent": round(
+                row["total"] / active_clients * 100,
+                1,
+            ) if active_clients else 0,
+        })
 
     # --------------------------------------------------
-    # MAP DATA
+    # ACTIVE CLIENT MAP ONLY
     # --------------------------------------------------
-
     map_points = []
 
-    # Active clients = GREEN
-    for client in Client.objects.filter(
-        status="ACTIVE"
-    ).exclude(
-        delivery_lat__isnull=True
-    ).exclude(
-        delivery_lng__isnull=True
+    for client in (
+        active_client_qs
+        .exclude(delivery_lat__isnull=True)
+        .exclude(delivery_lng__isnull=True)
+        .select_related("territory")
     ):
-
         map_points.append({
             "type": "client",
             "status": "ACTIVE",
             "name": client.name,
+            "territory": client.territory.name if client.territory_id else "",
             "lat": float(client.delivery_lat),
             "lng": float(client.delivery_lng),
-            "color": "green",
-        })
-
-    # Inactive clients = RED
-    for client in Client.objects.filter(
-        status="INACTIVE"
-    ).exclude(
-        delivery_lat__isnull=True
-    ).exclude(
-        delivery_lng__isnull=True
-    ):
-
-        map_points.append({
-            "type": "client",
-            "status": "INACTIVE",
-            "name": client.name,
-            "lat": float(client.delivery_lat),
-            "lng": float(client.delivery_lng),
-            "color": "red",
-        })
-
-    # Active prospects = BLUE
-    for prospect in Prospect.objects.exclude(
-        stage="LOST"
-    ).exclude(
-        lat__isnull=True
-    ).exclude(
-        lng__isnull=True
-    ):
-
-        map_points.append({
-            "type": "prospect",
-            "status": prospect.stage,
-            "name": prospect.name,
-            "lat": float(prospect.lat),
-            "lng": float(prospect.lng),
-            "color": "blue",
-        })
-
-    # Lost prospects = RED
-    for prospect in Prospect.objects.filter(
-        stage="LOST"
-    ).exclude(
-        lat__isnull=True
-    ).exclude(
-        lng__isnull=True
-    ):
-
-        map_points.append({
-            "type": "prospect",
-            "status": "LOST",
-            "name": prospect.name,
-            "lat": float(prospect.lat),
-            "lng": float(prospect.lng),
-            "color": "red",
+            "color": "#198754",
         })
 
     context = {
-
-        # KPI cards
         "prospects_this_month": prospects_this_month,
         "total_prospects": total_prospects,
         "won_prospects": won_prospects,
@@ -1171,10 +1110,11 @@ def client_dashboard(request):
         "active_clients": active_clients,
         "inactive_clients": inactive_clients,
 
-        # Charts
-        "area_percentages": area_percentages,
+        # Active-client territory chart
+        "territory_percentages": territory_percentages,
+        "clients_without_territory": clients_without_territory,
 
-        # Map
+        # Active clients with usable delivery coordinates only
         "map_points": map_points,
     }
 
@@ -1183,6 +1123,7 @@ def client_dashboard(request):
         "clients/client_dashboard.html",
         context,
     )
+
 
 
 @login_required

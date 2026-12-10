@@ -78,169 +78,182 @@ def _day_start(dt):
 # Dashboard
 # ---------------------------
 
+# Replace the existing dashboard() function in staff_portal/views.py with this function.
+# It uses imports and staff_required already present in your uploaded views.py.
+
 @login_required
 @staff_required
 def dashboard(request):
+    """
+    TDM management dashboard.
 
-    # -------------------------------------------------
-    # Date range
-    # -------------------------------------------------
+    All financial figures are read-only aggregates. This view does not create
+    transactions, settle invoices, or modify financial/ledger records.
+    """
+
     now = timezone.localtime()
-    param = request.GET.get("range", "today")
 
-    def day_start(dt):
-        return dt.replace(hour=0, minute=0, second=0, microsecond=0)
+    def start_of_day(value):
+        return value.replace(hour=0, minute=0, second=0, microsecond=0)
 
-    if param == "7d":
-        start = day_start(now - timedelta(days=6))
-        end = day_start(now + timedelta(days=1))
-        range_name = "7d"
+    range_key = (request.GET.get("range") or "today").strip().lower()
+    allowed_ranges = {"today", "7d", "30d", "month"}
+    if range_key not in allowed_ranges:
+        range_key = "today"
+
+    today_start = start_of_day(now)
+
+    if range_key == "7d":
+        start = today_start - timedelta(days=6)
+        range_label = "Last 7 days"
+    elif range_key == "30d":
+        start = today_start - timedelta(days=29)
+        range_label = "Last 30 days"
+    elif range_key == "month":
+        start = today_start.replace(day=1)
+        range_label = "This month"
     else:
-        start = day_start(now)
-        end = day_start(now + timedelta(days=1))
-        range_name = "today"
+        start = today_start
+        range_label = "Today"
 
-    # -------------------------------------------------
-    # Orders
-    # -------------------------------------------------
-    orders_qs = (
-        Order.objects
-        .annotate(ts=Coalesce(
+    end = today_start + timedelta(days=1)
+    start_date = start.date()
+    end_date = end.date()
+
+    # Orders: use the same event-date precedence already used by the
+    # existing dashboard. This does not change any order records.
+    orders_base = Order.objects.annotate(
+        dashboard_ts=Coalesce(
             "submitted_at",
             "approved_at",
             "reviewed_at",
             "updated_at",
             "order_date",
-        ))
-        .filter(ts__gte=start, ts__lt=end)
+        )
+    ).filter(
+        dashboard_ts__gte=start,
+        dashboard_ts__lt=end,
+    )
+
+    orders = (
+        orders_base
         .select_related("client")
-        .order_by("-ts")[:25]
+        .order_by("-dashboard_ts", "-pk")[:10]
     )
+    orders_count = orders_base.count()
 
-    # -------------------------------------------------
-    # Deliveries
-    # -------------------------------------------------
-    deliveries_qs = (
-        DeliveryRun.objects
-        .filter(
-            service_date__gte=start.date(),
-            service_date__lt=end.date()
-        )
-        .annotate(stops_count=Count("stops"))
-        .order_by("-service_date", "-id")[:25]
+    # Revenue is deliberately defined as the value of invoices marked paid
+    # during the selected period. It is not order value or gross profit.
+    paid_invoices = Invoice.objects.filter(
+        status="paid",
+        paid_date__gte=start_date,
+        paid_date__lt=end_date,
     )
+    revenue_summary = paid_invoices.aggregate(
+        total=Coalesce(Sum("order_total_inc"), Decimal("0.00")),
+        count=Count("pk"),
+    )
+    paid_revenue = revenue_summary["total"] or Decimal("0.00")
+    paid_invoice_count = revenue_summary["count"] or 0
 
-    # -------------------------------------------------
-    # Tasks
-    # -------------------------------------------------
-    tasks_qs = (
+    # Deliveries scheduled during the selected period.
+    deliveries_base = DeliveryRun.objects.filter(
+        service_date__gte=start_date,
+        service_date__lt=end_date,
+    )
+    deliveries = (
+        deliveries_base
+        .annotate(stops_count=Count("stops", distinct=True))
+        .order_by("-service_date", "-pk")[:8]
+    )
+    deliveries_count = deliveries_base.count()
+
+    # Task figures: open tasks are a current workload snapshot; recent tasks
+    # are limited to the selected period.
+    open_tasks = Task.objects.filter(
+        status__in=["OPEN", "IN_PROGRESS"]
+    ).count()
+    recent_tasks = (
         Task.objects
         .filter(created_at__gte=start, created_at__lt=end)
-        .order_by("-created_at")[:25]
+        .order_by("-created_at")[:8]
     )
 
-    # -------------------------------------------------
-    # KPI SNAPSHOTS
-    # -------------------------------------------------
+    new_clients = Client.objects.filter(
+        created_at__gte=start,
+        created_at__lt=end,
+    ).count()
+    total_clients = Client.objects.count()
 
-    kpi_orders = orders_qs.count()
-
-    kpi_revenue = (
-        Invoice.objects
-        .filter(
-            status="paid",
-            paid_date__gte=start.date(),
-            paid_date__lt=end.date(),
-        )
-        .aggregate(
-            s=Coalesce(Sum("order_total_inc"), Decimal("0.00"))
-        )["s"]
+    # TradeAssist utilisation is a current snapshot across all accounts,
+    # not a movement during the selected date range.
+    credit_used = (
+        CreditAccount.objects.aggregate(
+            total=Coalesce(Sum("credit_used"), Decimal("0.00"))
+        )["total"]
+        or Decimal("0.00")
     )
 
-    kpi_deliveries = deliveries_qs.count()
-
-    kpi_credit_used = (
-        CreditAccount.objects
-        .aggregate(
-            s=Coalesce(Sum("credit_used"), Decimal("0.00"))
-        )["s"]
-    )
-
-    kpi_open_tasks = (
-        Task.objects
-        .filter(status__in=["OPEN", "IN_PROGRESS"])
-        .count()
-    )
-
-    kpi_new_clients = (
-        Client.objects
-        .filter(created_at__gte=start, created_at__lt=end)
-        .count()
-    )
-
-    # -------------------------------------------------
-    # Sales trend
-    # -------------------------------------------------
-    month_start = day_start(now.replace(day=1))
-    next_month = day_start((month_start + timedelta(days=32)).replace(day=1))
-
-    order_days = (
+    # Daily order trend for the selected period.
+    order_timestamps = (
         Order.objects
-        .annotate(ts=Coalesce(
-            "submitted_at",
-            "approved_at",
-            "reviewed_at",
-            "updated_at",
-            "order_date",
-        ))
-        .filter(ts__gte=month_start, ts__lt=next_month)
-        .values_list("ts", flat=True)
+        .annotate(
+            dashboard_ts=Coalesce(
+                "submitted_at",
+                "approved_at",
+                "reviewed_at",
+                "updated_at",
+                "order_date",
+            )
+        )
+        .filter(dashboard_ts__gte=start, dashboard_ts__lt=end)
+        .values_list("dashboard_ts", flat=True)
     )
 
-    day_counts = Counter(
-        timezone.localtime(d).date()
-        for d in order_days if d
-    )
+    daily_counts = Counter()
+    for timestamp in order_timestamps:
+        if timestamp is None:
+            continue
+        if timezone.is_aware(timestamp):
+            timestamp = timezone.localtime(timestamp)
+        daily_counts[timestamp.date()] += 1
 
-    labels, data = [], []
-    cursor = month_start
-    today_end = day_start(now + timedelta(days=1))
+    chart_labels = []
+    chart_orders = []
+    chart_cursor = start_date
+    while chart_cursor < end_date:
+        chart_labels.append(chart_cursor.strftime("%d %b"))
+        chart_orders.append(int(daily_counts.get(chart_cursor, 0)))
+        chart_cursor += timedelta(days=1)
 
-    while cursor < today_end:
-        labels.append(cursor.strftime("%d %b"))
-        data.append(int(day_counts.get(cursor.date(), 0)))
-        cursor += timedelta(days=1)
-
-    # -------------------------------------------------
-    # Context
-    # -------------------------------------------------
     context = {
-        "range": range_name,
+        "range": range_key,
+        "range_label": range_label,
+        "period_start": start_date,
+        "period_end": end_date - timedelta(days=1),
 
-        "kpi_orders": kpi_orders,
-        "kpi_revenue": kpi_revenue,
-        "kpi_deliveries": kpi_deliveries,
-        "kpi_credit_used": kpi_credit_used,
-        "kpi_open_tasks": kpi_open_tasks,
-        "kpi_new_clients": kpi_new_clients,
+        "kpi_orders": orders_count,
+        "kpi_revenue": paid_revenue,
+        "kpi_paid_invoices": paid_invoice_count,
+        "kpi_deliveries": deliveries_count,
+        "kpi_credit_used": credit_used,
+        "kpi_open_tasks": open_tasks,
+        "kpi_new_clients": new_clients,
+        "kpi_total_clients": total_clients,
 
-        "orders": orders_qs,
-        "deliveries": deliveries_qs,
-        "tasks": tasks_qs,
+        "orders": orders,
+        "deliveries": deliveries,
+        "tasks": recent_tasks,
 
-        "sales_labels": json.dumps(labels),
-        "sales_data": json.dumps(data),
+        "sales_labels": json.dumps(chart_labels),
+        "sales_data": json.dumps(chart_orders),
     }
 
-    # -------------------------------------------------
-    # Portal access flags
-    # -------------------------------------------------
-    access = get_user_portal_access(request.user)
-    context.update(access)
+    # Preserve the existing staff portal permissions/navigation context.
+    context.update(get_user_portal_access(request.user))
 
     return render(request, "staff_portal/dashboard.html", context)
 
-# ---------------------------
 
 
 

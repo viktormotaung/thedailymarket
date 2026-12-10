@@ -4,98 +4,312 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Dashboard - The Daily Market</title>
+  <title>Lead Profile - The Daily Market</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+  
   <style>
-    /* --- Desktop: fixed (non-movable) sidebar --- */
+    :root {
+      --tdm-green: #198754;
+      --tdm-green-dark: #0b5c39;
+      --tdm-green-deep: #075333;
+      --tdm-ink: #17251d;
+      --tdm-muted: #7b887f;
+      --tdm-border: #e6ece7;
+      --tdm-soft: #f5f8f5;
+      --tdm-gold: #e0a12b;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { min-height: 100%; }
+    body {
+      margin: 0;
+      background: #f6f8f6;
+      color: var(--tdm-ink);
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      overflow-x: hidden;
+    }
+
     @media (min-width: 992px) {
       html, body { height: 100%; }
-      body { min-height: 100vh; overflow-x: hidden; }
-
+      body { min-height: 100vh; }
       .sidebar-desktop {
         position: fixed;
-        top: 0;
-        left: 0;
+        inset: 0 auto 0 0;
         width: 220px;
         height: 100vh;
         overflow-y: auto;
-        overflow-x: visible !important; /* allow dropdown to show */
+        overflow-x: visible !important;
+        z-index: 1030;
       }
-
-      /* ✅ Let Bootstrap control dropdown positioning */
-      .sidebar-desktop .dropdown {
-        position: relative;
-      }
-
-      
-
-      .sidebar-desktop .dropdown-menu {
-        margin-top: 8px;
-      }
-
+      .sidebar-desktop .dropdown { position: relative; }
+      .sidebar-desktop .dropdown-menu { margin-top: 8px; }
       main.content {
         margin-left: 220px;
         min-height: 100vh;
       }
     }
 
-    /* Shared styles */
     .sidebar-skin {
-      background-color: #0b5c39;
+      background: var(--tdm-green-dark);
       color: #fff;
       padding: 1rem;
     }
-
     .sidebar-skin .nav-link {
       color: #fff;
       margin: .25rem 0;
       display: block;
+      border-radius: 8px;
+      transition: background .15s ease;
     }
-
     .sidebar-skin .nav-link.active,
     .sidebar-skin .nav-link:hover {
-      background: rgba(255,255,255,0.15);
-      border-radius: 4px;
+      background: rgba(255,255,255,.15);
+      border-radius: 8px;
       padding-left: 8px;
     }
-
-    .logo-img {
-      max-height: 80px;
-      width: auto;
-    }
+    .logo-img { max-height: 80px; width: auto; }
+    .sidebar-skin .nav-link.ps-4 { font-size: .92rem; opacity: .96; }
 
     .content {
-      background: #f8f9fa;
-      padding: 20px;
+      min-width: 0;
+      background: #f6f8f6;
+      padding: 26px;
     }
+    .lead-detail-page { max-width: 1500px; margin: 0 auto; }
+    .eyebrow {
+      color: var(--tdm-green);
+      font-size: .68rem;
+      line-height: 1.3;
+      font-weight: 850;
+      letter-spacing: .13em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+    .page-title {
+      color: var(--tdm-ink);
+      font-size: clamp(1.35rem, 2vw, 1.9rem);
+      line-height: 1.2;
+      font-weight: 800;
+      letter-spacing: -.035em;
+      margin: 0;
+      overflow-wrap: anywhere;
+    }
+    .page-subtitle { color: var(--tdm-muted); font-size: .88rem; margin-top: 5px; }
+    .lead-reference {
+      color: var(--tdm-green);
+      font-size: .78rem;
+      font-weight: 750;
+      letter-spacing: .04em;
+      margin-top: 7px;
+    }
+    .lead-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      border-radius: 999px;
+      padding: 8px 12px;
+      font-size: .72rem;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .lead-status::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+      opacity: .8;
+    }
+    .status-new { background: #edf3ff; color: #315caa; }
+    .status-contacted { background: #e8f5f8; color: #237487; }
+    .status-qualified { background: #eaf5ee; color: #187344; }
+    .status-disqualified { background: #f0f1f1; color: #68736c; }
+    .status-default { background: #edf0ed; color: #35443a; }
 
-    .sidebar-skin .nav-link.ps-4 {
+    .lead-layout { align-items: start; }
+    .detail-card {
+      background: #fff;
+      border: 1px solid var(--tdm-border);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 4px 18px rgba(20,50,32,.035);
+      margin-bottom: 18px;
+    }
+    .detail-card-header {
+      padding: 17px 20px 13px;
+      border-bottom: 1px solid #edf1ed;
+      background: #fff;
+    }
+    .detail-card-header h2 {
+      margin: 0;
+      color: var(--tdm-ink);
       font-size: .95rem;
-      opacity: .95;
+      font-weight: 800;
+      letter-spacing: -.015em;
     }
+    .detail-card-header p {
+      color: var(--tdm-muted);
+      font-size: .75rem;
+      margin: 4px 0 0;
+    }
+    .detail-card-body { padding: 19px 20px; }
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: 24px;
+      row-gap: 20px;
+    }
+    .info-item { min-width: 0; }
+    .info-label {
+      display: block;
+      color: #8a968e;
+      font-size: .65rem;
+      font-weight: 800;
+      letter-spacing: .075em;
+      text-transform: uppercase;
+      margin-bottom: 5px;
+    }
+    .info-value {
+      color: #26362c;
+      font-size: .86rem;
+      font-weight: 600;
+      overflow-wrap: anywhere;
+    }
+    .interest-chip {
+      display: inline-flex;
+      background: #eef6f0;
+      color: #176b42;
+      border: 1px solid #dcece0;
+      border-radius: 999px;
+      padding: 5px 9px;
+      font-size: .7rem;
+      font-weight: 700;
+      margin: 2px 3px 2px 0;
+    }
+    .summary-list { margin: 0; }
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 11px 0;
+      border-bottom: 1px solid #eef2ee;
+      font-size: .78rem;
+    }
+    .summary-row:first-child { padding-top: 0; }
+    .summary-row:last-child { border-bottom: 0; padding-bottom: 0; }
+    .summary-row dt {
+      color: #89948d;
+      font-weight: 650;
+      flex: 0 0 42%;
+    }
+    .summary-row dd {
+      color: #29382f;
+      font-weight: 700;
+      text-align: right;
+      margin: 0;
+      overflow-wrap: anywhere;
+    }
+    .priority-pill {
+      display: inline-flex;
+      border-radius: 999px;
+      padding: 4px 9px;
+      font-size: .68rem;
+      font-weight: 800;
+      background: #f2f4f2;
+      color: #56645b;
+    }
+    .priority-hot { background: #fff0ef; color: #bd3c34; }
+    .priority-high { background: #fff5df; color: #96640a; }
+    .priority-medium { background: #e8f5f8; color: #237487; }
+    .priority-low { background: #f0f1f1; color: #68736c; }
 
-    /* --- Compact chart height --- */
-    .chart-wrap {
-      position: relative;
-      width: 100%;
-      height: 220px;
+    .action-stack { display: grid; gap: 9px; }
+    .action-stack .btn {
+      min-height: 43px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border-radius: 9px;
+      font-size: .8rem;
+      font-weight: 750;
     }
+    .btn-success {
+      --bs-btn-bg: var(--tdm-green);
+      --bs-btn-border-color: var(--tdm-green);
+      --bs-btn-hover-bg: #146c43;
+      --bs-btn-hover-border-color: #146c43;
+    }
+    .timeline-item {
+      position: relative;
+      padding: 0 0 17px 18px;
+      margin-left: 4px;
+      border-left: 1px solid #dce8de;
+    }
+    .timeline-item:last-child { padding-bottom: 0; border-left-color: transparent; }
+    .timeline-item::before {
+      content: "";
+      position: absolute;
+      left: -5px;
+      top: 2px;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--tdm-green);
+      border: 2px solid #e6f2e9;
+    }
+    .timeline-title { color: #26362c; font-size: .78rem; font-weight: 800; }
+    .timeline-date { color: #89948d; font-size: .68rem; margin-top: 3px; }
+    .timeline-notes { color: #5d6b62; font-size: .76rem; margin-top: 6px; overflow-wrap: anywhere; }
+    .notes-content { color: #4c5b51; font-size: .84rem; line-height: 1.7; overflow-wrap: anywhere; }
+    .empty-note {
+      color: #8a968e;
+      background: #f8faf8;
+      border: 1px dashed #dfe8e1;
+      border-radius: 10px;
+      padding: 14px;
+      font-size: .78rem;
+    }
+    .back-link {
+      color: var(--tdm-green);
+      text-decoration: none;
+      font-size: .78rem;
+      font-weight: 750;
+    }
+    .back-link:hover { color: var(--tdm-green-deep); text-decoration: underline; }
 
     @media (max-width: 991.98px) {
-      .chart-wrap { height: 180px; }
+      .content { padding: 20px; }
     }
-
-    @media (max-width: 575.98px) {
-      .chart-wrap { height: 150px; }
+    @media (max-width: 767.98px) {
+      main.content { padding: 14px !important; }
+      .lead-detail-page { padding: 0 !important; }
+      .lead-heading {
+        align-items: flex-start !important;
+        flex-direction: column;
+        gap: 12px !important;
+        margin-bottom: 18px !important;
+      }
+      .lead-heading-status { align-self: flex-start; }
+      .detail-card { border-radius: 13px; margin-bottom: 13px; }
+      .detail-card-header { padding: 15px 15px 11px; }
+      .detail-card-body { padding: 16px 15px; }
+      .info-grid { column-gap: 14px; row-gap: 17px; }
+      .summary-row { font-size: .75rem; }
+      .action-stack { grid-template-columns: 1fr 1fr; }
+      .action-stack .btn { min-height: 44px; padding: 8px 9px; }
+      .action-stack .btn:last-child:nth-child(odd) { grid-column: 1 / -1; }
     }
-
-    .chart-wrap canvas {
-      width: 100% !important;
-      height: 100% !important;
-      display: block;
+    @media (max-width: 420px) {
+      .content { padding: 11px; }
+      .info-grid { grid-template-columns: 1fr; row-gap: 14px; }
+      .action-stack { grid-template-columns: 1fr; }
+      .action-stack .btn:last-child:nth-child(odd) { grid-column: auto; }
+      .detail-card-body { padding: 14px; }
     }
   </style>
+
 </head>
 <body>
 
@@ -912,312 +1126,241 @@
 
 
     <main class="content">
+  <div class="container-fluid lead-detail-page">
 
-        <div class="d-flex justify-content-between align-items-center mb-4">
+    <div class="lead-heading d-flex justify-content-between align-items-center gap-3 mb-4">
+      <div class="min-w-0">
+        <div class="eyebrow">CLIENT MANAGEMENT / LEAD PROFILE</div>
+        <h1 class="page-title">{{ lead.business_name|default:lead.contact_person }}</h1>
+        <div class="page-subtitle">Lead details, contact information and sales activity</div>
+        <div class="lead-reference">{{ lead.lead_number }}</div>
+      </div>
 
-            <div>
-            <h2 class="mb-1">
-                {{ lead.business_name|default:lead.contact_person }}
-            </h2>
+      <div class="lead-heading-status">
+        {% if lead.status == "NEW" %}
+          <span class="lead-status status-new">{{ lead.get_status_display }}</span>
+        {% elif lead.status == "CONTACTED" %}
+          <span class="lead-status status-contacted">{{ lead.get_status_display }}</span>
+        {% elif lead.status == "QUALIFIED" %}
+          <span class="lead-status status-qualified">{{ lead.get_status_display }}</span>
+        {% elif lead.status == "DISQUALIFIED" %}
+          <span class="lead-status status-disqualified">{{ lead.get_status_display }}</span>
+        {% else %}
+          <span class="lead-status status-default">{{ lead.get_status_display }}</span>
+        {% endif %}
+      </div>
+    </div>
 
-            <div class="text-muted">
-                {{ lead.lead_number }}
+    <div class="mb-3">
+      <a href="{% url 'leads-list' %}" class="back-link">
+        <i class="bi bi-arrow-left me-1"></i> Back to leads
+      </a>
+    </div>
+
+    <div class="row g-3 lead-layout">
+      <div class="col-12 col-xl-8">
+
+        <section class="detail-card">
+          <div class="detail-card-header">
+            <div class="eyebrow">01 / BUSINESS PROFILE</div>
+            <h2>Business information</h2>
+            <p>Business details and potential purchasing requirements</p>
+          </div>
+          <div class="detail-card-body">
+            <div class="info-grid">
+              <div class="info-item">
+                <span class="info-label">Business</span>
+                <div class="info-value">{{ lead.business_name|default:"—" }}</div>
+              </div>
+              <div class="info-item">
+                <span class="info-label">Business type</span>
+                <div class="info-value">{{ lead.get_potential_client_type_display|default:"—" }}</div>
+              </div>
+              <div class="info-item">
+                <span class="info-label">Estimated weekly spend</span>
+                <div class="info-value">
+                  {% if lead.estimated_weekly_spend %}R{{ lead.estimated_weekly_spend|intcomma }}{% else %}—{% endif %}
+                </div>
+              </div>
+              <div class="info-item">
+                <span class="info-label">Interested in</span>
+                <div class="info-value">
+                  {% for category in lead.interested_in.all %}
+                    <span class="interest-chip">{{ category }}</span>
+                  {% empty %}
+                    —
+                  {% endfor %}
+                </div>
+              </div>
             </div>
+          </div>
+        </section>
+
+        <section class="detail-card">
+          <div class="detail-card-header">
+            <div class="eyebrow">02 / CONTACT</div>
+            <h2>Contact details</h2>
+            <p>How to reach this business and its primary contact</p>
+          </div>
+          <div class="detail-card-body">
+            <div class="info-grid">
+              <div class="info-item">
+                <span class="info-label">Contact person</span>
+                <div class="info-value">{{ lead.contact_person|default:"—" }}</div>
+              </div>
+              <div class="info-item">
+                <span class="info-label">Phone</span>
+                <div class="info-value">{{ lead.phone|default:"—" }}</div>
+              </div>
+              <div class="info-item">
+                <span class="info-label">WhatsApp</span>
+                <div class="info-value">{{ lead.whatsapp|default:"—" }}</div>
+              </div>
+              <div class="info-item">
+                <span class="info-label">Email</span>
+                <div class="info-value">{{ lead.email|default:"—" }}</div>
+              </div>
             </div>
+          </div>
+        </section>
 
-            <div>
-
-            {% if lead.status == "NEW" %}
-                <span class="badge bg-primary fs-6">
-                {{ lead.get_status_display }}
-                </span>
-
-            {% elif lead.status == "CONTACTED" %}
-                <span class="badge bg-info fs-6">
-                {{ lead.get_status_display }}
-                </span>
-
-            {% elif lead.status == "QUALIFIED" %}
-                <span class="badge bg-success fs-6">
-                {{ lead.get_status_display }}
-                </span>
-
-            {% elif lead.status == "DISQUALIFIED" %}
-                <span class="badge bg-secondary fs-6">
-                {{ lead.get_status_display }}
-                </span>
-
+        <section class="detail-card">
+          <div class="detail-card-header">
+            <div class="eyebrow">03 / SALES NOTES</div>
+            <h2>Notes</h2>
+            <p>Information captured by the sales team</p>
+          </div>
+          <div class="detail-card-body">
+            {% if lead.notes %}
+              <div class="notes-content">{{ lead.notes|linebreaks }}</div>
             {% else %}
-                <span class="badge bg-dark fs-6">
-                {{ lead.get_status_display }}
-                </span>
+              <div class="empty-note"><i class="bi bi-journal-text me-1"></i> No notes captured yet.</div>
             {% endif %}
+          </div>
+        </section>
 
+      </div>
+
+      <div class="col-12 col-xl-4">
+
+        <section class="detail-card">
+          <div class="detail-card-header">
+            <div class="eyebrow">04 / OVERVIEW</div>
+            <h2>Lead summary</h2>
+            <p>Key classification and ownership details</p>
+          </div>
+          <div class="detail-card-body">
+            <dl class="summary-list">
+              <div class="summary-row">
+                <dt>Source</dt>
+                <dd>{{ lead.get_source_display|default:"—" }}</dd>
+              </div>
+              <div class="summary-row">
+                <dt>Priority</dt>
+                <dd>
+                  <span class="priority-pill
+                    {% if lead.priority == 'HOT' %}priority-hot
+                    {% elif lead.priority == 'HIGH' %}priority-high
+                    {% elif lead.priority == 'MEDIUM' %}priority-medium
+                    {% else %}priority-low{% endif %}">
+                    {{ lead.get_priority_display|default:"—" }}
+                  </span>
+                </dd>
+              </div>
+              <div class="summary-row">
+                <dt>Province</dt>
+                <dd>{{ lead.get_province_display|default:"—" }}</dd>
+              </div>
+              <div class="summary-row">
+                <dt>Area</dt>
+                <dd>{{ lead.get_area_display|default:"—" }}</dd>
+              </div>
+              <div class="summary-row">
+                <dt>Preferred call</dt>
+                <dd>{{ lead.get_preferred_call_time_display|default:"—" }}</dd>
+              </div>
+              <div class="summary-row">
+                <dt>Assigned to</dt>
+                <dd>{{ lead.assigned_to|default:"—" }}</dd>
+              </div>
+              <div class="summary-row">
+                <dt>Created</dt>
+                <dd>{{ lead.created_at|date:"d M Y H:i" }}</dd>
+              </div>
+            </dl>
+          </div>
+        </section>
+
+        <section class="detail-card">
+          <div class="detail-card-header">
+            <div class="eyebrow">05 / NEXT STEPS</div>
+            <h2>Actions</h2>
+            <p>Contact or update this lead</p>
+          </div>
+          <div class="detail-card-body">
+            <div class="action-stack">
+              {% if lead.whatsapp %}
+                <a href="https://wa.me/{{ lead.whatsapp|cut:'+'|cut:' '|cut:'-' }}" target="_blank" rel="noopener" class="btn btn-success">
+                  <i class="bi bi-whatsapp"></i> Send WhatsApp
+                </a>
+              {% elif lead.phone %}
+                <a href="https://wa.me/{{ lead.phone|cut:'+'|cut:' '|cut:'-' }}" target="_blank" rel="noopener" class="btn btn-success">
+                  <i class="bi bi-whatsapp"></i> Send WhatsApp
+                </a>
+              {% else %}
+                <button type="button" class="btn btn-success" disabled>
+                  <i class="bi bi-whatsapp"></i> No WhatsApp number
+                </button>
+              {% endif %}
+
+              {% if lead.phone %}
+                <a href="tel:{{ lead.phone }}" class="btn btn-outline-success">
+                  <i class="bi bi-telephone"></i> Call lead
+                </a>
+              {% else %}
+                <button type="button" class="btn btn-outline-success" disabled>
+                  <i class="bi bi-telephone"></i> No phone number
+                </button>
+              {% endif %}
+
+              <a href="{% url 'lead-edit' lead.pk %}" class="btn btn-outline-secondary">
+                <i class="bi bi-pencil-square"></i> Edit lead
+              </a>
+
+              {% if not lead.is_converted %}
+                <a href="#" class="btn btn-outline-warning">
+                  <i class="bi bi-arrow-repeat"></i> Convert to prospect
+                </a>
+              {% endif %}
             </div>
+          </div>
+        </section>
 
-        </div>
-
-
-        <div class="row">
-
-            <!-- LEFT COLUMN -->
-            <div class="col-lg-8">
-
-            <!-- Business -->
-            <div class="card shadow-sm mb-4">
-
-                <div class="card-header">
-                <strong>Business Information</strong>
-                </div>
-
-                <div class="card-body">
-
-                <div class="row">
-
-                    <div class="col-md-6 mb-3">
-                    <small class="text-muted">Business</small>
-                    <div>{{ lead.business_name|default:"—" }}</div>
-                    </div>
-
-                    <div class="col-md-6 mb-3">
-                    <small class="text-muted">Business Type</small>
-                    <div>{{ lead.get_potential_client_type_display|default:"—" }}</div>
-                    </div>
-
-                    <div class="col-md-6 mb-3">
-                    <small class="text-muted">Estimated Weekly Spend</small>
-                    <div>
-                        {% if lead.estimated_weekly_spend %}
-                        R{{ lead.estimated_weekly_spend }}
-                        {% else %}
-                        —
-                        {% endif %}
-                    </div>
-                    </div>
-
-                    <div class="col-md-6 mb-3">
-                    <small class="text-muted">Interested In</small>
-                    <div>
-
-                        {% for category in lead.interested_in.all %}
-                        <span class="badge bg-light text-dark border">
-                            {{ category }}
-                        </span>
-                        {% empty %}
-                        —
-                        {% endfor %}
-
-                    </div>
-                    </div>
-
-                </div>
-
-                </div>
-
-            </div>
-
-            <!-- Contact -->
-            <div class="card shadow-sm mb-4">
-
-                <div class="card-header">
-                <strong>Contact Details</strong>
-                </div>
-
-                <div class="card-body">
-
-                <div class="row">
-
-                    <div class="col-md-6 mb-3">
-                    <small class="text-muted">Contact Person</small>
-                    <div>{{ lead.contact_person }}</div>
-                    </div>
-
-                    <div class="col-md-6 mb-3">
-                    <small class="text-muted">Phone</small>
-                    <div>{{ lead.phone }}</div>
-                    </div>
-
-                    <div class="col-md-6 mb-3">
-                    <small class="text-muted">WhatsApp</small>
-                    <div>{{ lead.whatsapp|default:"—" }}</div>
-                    </div>
-
-                    <div class="col-md-6 mb-3">
-                    <small class="text-muted">Email</small>
-                    <div>{{ lead.email|default:"—" }}</div>
-                    </div>
-
-                </div>
-
-                </div>
-
-            </div>
-
-            <!-- Notes -->
-            <div class="card shadow-sm mb-4">
-
-                <div class="card-header">
-                <strong>Sales Notes</strong>
-                </div>
-
-                <div class="card-body">
-
-                {% if lead.notes %}
-                    {{ lead.notes|linebreaks }}
-                {% else %}
-                    <span class="text-muted">
-                    No notes captured.
-                    </span>
+        <section class="detail-card">
+          <div class="detail-card-header">
+            <div class="eyebrow">06 / HISTORY</div>
+            <h2>Activity timeline</h2>
+            <p>Recorded interactions and updates</p>
+          </div>
+          <div class="detail-card-body">
+            {% for activity in lead.activities.all %}
+              <div class="timeline-item">
+                <div class="timeline-title">{{ activity.get_activity_type_display }}</div>
+                <div class="timeline-date">{{ activity.occurred_at|date:"d M Y H:i" }}</div>
+                {% if activity.notes %}
+                  <div class="timeline-notes">{{ activity.notes }}</div>
                 {% endif %}
+              </div>
+            {% empty %}
+              <div class="empty-note"><i class="bi bi-clock-history me-1"></i> No activity recorded yet.</div>
+            {% endfor %}
+          </div>
+        </section>
 
-                </div>
-
-            </div>
-
-            </div>
-
-            <!-- RIGHT COLUMN -->
-            <div class="col-lg-4">
-
-            <!-- Summary -->
-            <div class="card shadow-sm mb-4">
-
-                <div class="card-header">
-                <strong>Lead Summary</strong>
-                </div>
-
-                <div class="card-body">
-
-                <table class="table table-sm mb-0">
-
-                    <tr>
-                    <th>Source</th>
-                    <td>{{ lead.get_source_display }}</td>
-                    </tr>
-
-                    <tr>
-                    <th>Priority</th>
-                    <td>{{ lead.get_priority_display }}</td>
-                    </tr>
-
-                    <tr>
-                    <th>Province</th>
-                    <td>{{ lead.get_province_display }}</td>
-                    </tr>
-
-                    <tr>
-                    <th>Area</th>
-                    <td>{{ lead.get_area_display|default:"—" }}</td>
-                    </tr>
-
-                    <tr>
-                    <th>Preferred Call</th>
-                    <td>
-                        {{ lead.get_preferred_call_time_display|default:"—" }}
-                    </td>
-                    </tr>
-
-                    <tr>
-                    <th>Assigned To</th>
-                    <td>{{ lead.assigned_to|default:"—" }}</td>
-                    </tr>
-
-                    <tr>
-                    <th>Created</th>
-                    <td>{{ lead.created_at|date:"d M Y H:i" }}</td>
-                    </tr>
-
-                </table>
-
-                </div>
-
-            </div>
-
-            <!-- Actions -->
-            <div class="card shadow-sm mb-4">
-
-                <div class="card-header">
-                <strong>Actions</strong>
-                </div>
-
-                <div class="card-body d-grid gap-2">
-
-                <a href="#"
-                    class="btn btn-success">
-                    <i class="bi bi-whatsapp"></i>
-                    Send WhatsApp
-                </a>
-
-                <a href="tel:{{ lead.phone }}"
-                    class="btn btn-primary">
-                    <i class="bi bi-telephone"></i>
-                    Call Lead
-                </a>
-
-                <a href="{% url 'lead-edit' lead.pk %}"
-                    class="btn btn-outline-primary">
-                        Edit Lead
-                </a>
-
-                {% if not lead.is_converted %}
-
-                <a href="#"
-                    class="btn btn-warning">
-                    Convert to Prospect
-                </a>
-
-                {% endif %}
-
-                </div>
-
-            </div>
-
-            <!-- Activity -->
-            <div class="card shadow-sm">
-
-                <div class="card-header">
-                <strong>Activity Timeline</strong>
-                </div>
-
-                <div class="card-body">
-
-                {% for activity in lead.activities.all %}
-
-                    <div class="border-bottom pb-2 mb-2">
-
-                    <div class="fw-semibold">
-                        {{ activity.get_activity_type_display }}
-                    </div>
-
-                    <small class="text-muted">
-                        {{ activity.occurred_at|date:"d M Y H:i" }}
-                    </small>
-
-                    {% if activity.notes %}
-                        <div class="mt-1">
-                        {{ activity.notes }}
-                        </div>
-                    {% endif %}
-
-                    </div>
-
-                {% empty %}
-
-                    <span class="text-muted">
-                    No activity recorded.
-                    </span>
-
-                {% endfor %}
-
-                </div>
-
-            </div>
-
-            </div>
-
-        </div>
-
-    </main>
+      </div>
+    </div>
+  </div>
+</main>
 
 
   <!-- SWITCH PLATFORM MODAL -->

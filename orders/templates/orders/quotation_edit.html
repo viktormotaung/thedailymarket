@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Edit Quotation - The Daily Market</title>
+  <title>Create Quotation - The Daily Market</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
   <style>
@@ -168,7 +168,7 @@
       id="mobileMenu">
 
     <div class="offcanvas-header">
-      <h5 class="offcanvas-title">Staff Navigation</h5>
+      
       <button type="button"
               class="btn-close btn-close-white"
               data-bs-dismiss="offcanvas"></button>
@@ -181,9 +181,9 @@
         <img src="{% static 'images/logo.png' %}" class="logo-img">
       </div>
 
-      <h6 class="text-uppercase fw-semibold mb-2">
+      <h6 class="text-uppercase fw-semibold mb-2 text-center">
         <a href="#"
-          class="text-decoration-none text-reset">
+          class="text-decoration-none text-reset d-block">
           Main Staff Platform
         </a>
       </h6>
@@ -195,54 +195,104 @@
       <!-- Dashboard -->
       <a href="{% url 'staff-dashboard' %}"
         class="nav-link {% if current == 'staff-dashboard' %}active{% endif %}">
-        Dashboard
+        Main Dashboard
       </a>
 
-      <!-- Clients -->
-      <a href="{% url 'staff-clients' %}"
-        class="nav-link {% if current == 'staff-clients' or current == 'client-view' or current == 'client-edit' or current == 'client-create' %}active{% endif %}">
-        Clients
-      </a>
+      
+
+      <!-- Client Maintenance -->
+      <div class="mb-2">
+
+        <a class="nav-link {% if current == 'client-dashboard' or current == 'staff-prospects' or current == 'staff-prospect-detail' or current == 'staff-clients' or current == 'client-view' or current == 'client-edit' or current == 'client-create' or current == 'client-compliance-edit' or current == 'client-edit-operations' %}active{% endif %}"
+          data-bs-toggle="collapse"
+          href="#clientMenuMobile"
+          role="button"
+          aria-controls="clientMenuMobile"
+          aria-expanded="{% if current == 'client-dashboard' or current == 'staff-prospects' or current == 'staff-prospect-detail' or current == 'staff-clients' or current == 'client-view' or current == 'client-edit' or current == 'client-create' or current == 'client-compliance-edit' or current == 'client-edit-operations' %}true{% else %}false{% endif %}">
+          Client Maintenance
+        </a>
+
+        <div class="collapse {% if current == 'client-dashboard' or current == 'staff-prospects' or current == 'staff-prospect-detail' or current == 'staff-clients' or current == 'client-view' or current == 'client-edit' or current == 'client-create' or current == 'client-compliance-edit' or current == 'client-edit-operations' %}show{% endif %}"
+            id="clientMenuMobile"
+            data-bs-parent="#mobileAccordion">
+
+          <a href="{% url 'client-dashboard' %}"
+            class="nav-link ps-4 {% if current == 'client-dashboard' %}active{% endif %}">
+            Dashboard
+          </a>
+
+          <a href="{% url 'staff-prospects' %}"
+            class="nav-link ps-4 {% if current == 'staff-prospects' or current == 'staff-prospect-detail' %}active{% endif %}">
+            Prospects
+          </a>
+
+          <a href="{% url 'staff-clients' %}"
+            class="nav-link ps-4 {% if current == 'staff-clients' or current == 'client-view' or current == 'client-edit' or current == 'client-create' or current == 'client-compliance-edit' or current == 'client-edit-operations' %}active{% endif %}">
+            Clients
+          </a>
+
+        </div>
+
+      </div>
+
+
 
       <!-- Sales -->
       <div class="mb-2">
-        <a class="nav-link d-flex justify-content-between"
+
+        <a class="nav-link d-flex justify-content-between {% if current == 'staff-sales-dashboard' or current == 'staff-quotations' or current == 'quotation-create' or current == 'quotation-view' or current == 'quotation-edit' or current == 'staff-orders' or current == 'order-create' or current == 'order-view' or current == 'order-edit' or current == 'staff-invoices' %}active{% endif %}"
           data-bs-toggle="collapse"
           href="#salesMenuMobile"
-          aria-expanded="{% if current == 'staff-orders' or current == 'staff-invoices' %}true{% else %}false{% endif %}">
+          aria-expanded="{% if current == 'staff-sales-dashboard' or current == 'staff-quotations' or current == 'quotation-create' or current == 'quotation-view' or current == 'quotation-edit' or current == 'staff-orders' or current == 'order-create' or current == 'order-view' or current == 'order-edit' or current == 'staff-invoices' %}true{% else %}false{% endif %}">
+
           <span>Sales</span>
+
         </a>
 
-        <div class="collapse {% if current == 'staff-orders' or current == 'staff-invoices' %}show{% endif %}"
+        <div class="collapse {% if current == 'staff-sales-dashboard' or current == 'staff-quotations' or current == 'quotation-create' or current == 'quotation-view' or current == 'quotation-edit' or current == 'staff-orders' or current == 'order-create' or current == 'order-view' or current == 'order-edit' or current == 'staff-invoices' %}show{% endif %}"
             id="salesMenuMobile"
             data-bs-parent="#mobileAccordion">
+
+          <a href="{% url 'staff-sales-dashboard' %}"
+            class="nav-link ps-4 {% if current == 'staff-sales-dashboard' %}active{% endif %}">
+            Dashboard
+          </a>
+
           <a href="{% url 'staff-quotations' %}"
-            class="nav-link ps-4 {% if current == 'staff-quotations' %}active{% endif %}">
+            class="nav-link ps-4 {% if current == 'staff-quotations' or current == 'quotation-create' or current == 'quotation-view' or current == 'quotation-edit' %}active{% endif %}">
             Quotations
           </a>
+
           <a href="{% url 'staff-orders' %}"
-            class="nav-link ps-4 {% if current == 'staff-orders' %}active{% endif %}">
+            class="nav-link ps-4 {% if current == 'staff-orders' or current == 'order-create' or current == 'order-view' or current == 'order-edit' %}active{% endif %}">
             Orders
           </a>
+
           <a href="{% url 'staff-invoices' %}"
             class="nav-link ps-4 {% if current == 'staff-invoices' %}active{% endif %}">
             Invoices
           </a>
+
         </div>
+
       </div>
 
       <!-- Finance -->
       <div class="mb-2">
-        <a class="nav-link d-flex justify-content-between"
+        <a class="nav-link d-flex justify-content-between {% if current == 'staff-finance-dashboard' or current == 'staff-transactions' or current == 'staff-credit' or current == 'funder-list' or current == 'payment-list' %}active{% endif %}"
           data-bs-toggle="collapse"
           href="#financeMenuMobile"
-          aria-expanded="{% if current == 'staff-transactions' or current == 'staff-credit' %}true{% else %}false{% endif %}">
-          <span>Finance</span>
+          aria-expanded="{% if current == 'staff-finance-dashboard' or current == 'staff-transactions' or current == 'staff-credit' or current == 'funder-list' or current == 'payment-list' %}true{% else %}false{% endif %}">
+            <span>Finance</span>
         </a>
 
-        <div class="collapse {% if current == 'staff-transactions' or current == 'staff-credit' %}show{% endif %}"
-            id="financeMenuMobile"
-            data-bs-parent="#mobileAccordion">
+        <div class="collapse {% if current == 'staff-finance-dashboard' or current == 'staff-transactions' or current == 'staff-credit' or current == 'funder-list' or current == 'payment-list' %}show{% endif %}"
+          id="financeMenuMobile"
+          data-bs-parent="#mobileAccordion">
+          <a href="{% url 'staff-finance-dashboard' %}"
+            class="nav-link ps-4 {% if current == 'staff-finance-dashboard' %}active{% endif %}">
+            Dashboard
+          </a>
           <a href="{% url 'staff-transactions' %}"
             class="nav-link ps-4 {% if current == 'staff-transactions' %}active{% endif %}">
             Transactions
@@ -264,16 +314,20 @@
 
       <!-- Logistics -->
       <div class="mb-2">
-        <a class="nav-link d-flex justify-content-between"
+        <a class="nav-link d-flex justify-content-between {% if current == 'staff-logistics-dashboard' or current == 'warehouse' or current == 'delivery' or current == 'monitor' %}active{% endif %}"
           data-bs-toggle="collapse"
           href="#logisticsMenuMobile"
-          aria-expanded="{% if current == 'warehouse' or current == 'delivery' %}true{% else %}false{% endif %}">
-          <span>Logistics</span>
+          aria-expanded="{% if current == 'staff-logistics-dashboard' or current == 'warehouse' or current == 'delivery' or current == 'monitor' %}true{% else %}false{% endif %}">
+            <span>Logistics</span>
         </a>
 
-        <div class="collapse {% if current == 'warehouse' or current == 'delivery' %}show{% endif %}"
-            id="logisticsMenuMobile"
-            data-bs-parent="#mobileAccordion">
+        <div class="collapse {% if current == 'staff-logistics-dashboard' or current == 'warehouse' or current == 'delivery' or current == 'monitor' %}show{% endif %}"
+          id="logisticsMenuMobile"
+          data-bs-parent="#mobileAccordion">
+          <a href="{% url 'staff-logistics-dashboard' %}?view=warehouse"
+            class="nav-link ps-4 {% if current == 'staff-logistics-dashboard' %}active{% endif %}">
+            Dashboard
+          </a>
           <a href="{% url 'warehouse' %}?view=warehouse"
             class="nav-link ps-4 {% if current == 'warehouse' %}active{% endif %}">
             Warehouse
@@ -288,16 +342,21 @@
 
       <!-- Supply Chain -->
       <div class="mb-2">
-        <a class="nav-link d-flex justify-content-between"
+        <a class="nav-link d-flex justify-content-between {% if current == 'product_dashboard' or current == 'staff-suppliers' or current == 'staff-products' %}active{% endif %}"
           data-bs-toggle="collapse"
           href="#supplyChainMenuMobile"
-          aria-expanded="{% if current == 'staff-suppliers' or current == 'staff-products' %}true{% else %}false{% endif %}">
-          <span>Supply Chain</span>
+          aria-controls="supplyChainMenuMobile"
+          aria-expanded="{% if current == 'product_dashboard' or current == 'staff-suppliers' or current == 'staff-products' %}true{% else %}false{% endif %}">
+            <span>Supply Chain</span>
         </a>
 
-        <div class="collapse {% if current == 'staff-suppliers' or current == 'staff-products' %}show{% endif %}"
-            id="supplyChainMenuMobile"
-            data-bs-parent="#mobileAccordion">
+        <div class="collapse {% if current == 'product_dashboard' or current == 'staff-suppliers' or current == 'staff-products' %}show{% endif %}"
+          id="supplyChainMenuMobile"
+          data-bs-parent="#mobileAccordion">
+          <a href="{% url 'product_dashboard' %}"
+            class="nav-link ps-4 {% if current == 'product_dashboard' %}active{% endif %}">
+            Dashboard
+          </a>
           <a href="{% url 'staff-suppliers' %}"
             class="nav-link ps-4 {% if current == 'staff-suppliers' %}active{% endif %}">
             Suppliers
@@ -309,18 +368,53 @@
         </div>
       </div>
 
+      
+
+      <!-- Support -->
+      <div class="mb-2">
+        <a class="nav-link d-flex justify-content-between {% if current == 'staff-support-dashboard' or current == 'tasks' or current == 'tickets' %}active{% endif %}"
+          data-bs-toggle="collapse"
+          href="#supportMenuMobile"
+          aria-controls="supportMenuMobile"
+          aria-expanded="{% if current == 'staff-support-dashboard' or current == 'tasks' or current == 'tickets' %}true{% else %}false{% endif %}">
+            <span>Support</span>
+        </a>
+
+        <div class="collapse {% if current == 'staff-support-dashboard' or current == 'tasks' or current == 'tickets' %}show{% endif %}"
+          id="supportMenuMobile"
+          data-bs-parent="#mobileAccordion">
+
+          <a href="{% url 'staff-support-dashboard' %}"
+            class="nav-link ps-4 {% if current == 'staff-support-dashboard' %}active{% endif %}">
+            Dashoard
+          </a>
+          <a href="{% url 'tasks' %}"
+            class="nav-link ps-4 {% if current == 'tasks' %}active{% endif %}">
+            Tasks
+          </a>
+
+          <a href="{% url 'tickets' %}"
+            class="nav-link ps-4 {% if current == 'tickets' %}active{% endif %}">
+            Tickets
+          </a>
+
+        </div>
+      </div>
+
+
       <!-- Profiles -->
       <div class="mb-2">
-        <a class="nav-link d-flex justify-content-between"
+        <a class="nav-link d-flex justify-content-between {% if current == 'my_profile' or current == 'staff_profile' or current == 'customer_profile' %}active{% endif %}"
           data-bs-toggle="collapse"
           href="#profilesMenuMobile"
+          aria-controls="profilesMenuMobile"
           aria-expanded="{% if current == 'my_profile' or current == 'staff_profile' or current == 'customer_profile' %}true{% else %}false{% endif %}">
-          <span>Profiles</span>
+            <span>Profiles</span>
         </a>
 
         <div class="collapse {% if current == 'my_profile' or current == 'staff_profile' or current == 'customer_profile' %}show{% endif %}"
-            id="profilesMenuMobile"
-            data-bs-parent="#mobileAccordion">
+          id="profilesMenuMobile"
+          data-bs-parent="#mobileAccordion">
           <a href="{% url 'my_profile' %}"
             class="nav-link ps-4 {% if current == 'my_profile' %}active{% endif %}">
             My Profile
@@ -336,48 +430,25 @@
         </div>
       </div>
 
-      <!-- Support -->
-      <div class="mb-2">
-        <a class="nav-link d-flex justify-content-between"
-          data-bs-toggle="collapse"
-          href="#supportMenuMobile"
-          aria-expanded="{% if current == 'tasks' %}true{% else %}false{% endif %}">
-          <span>Support</span>
-        </a>
+      <hr class="border-light">
 
-        <div class="collapse {% if current in 'tasks tickets' %}show{% endif %}"
-            id="supportMenuMobile"
-            data-bs-parent="#mobileAccordion">
-
-          <a href="{% url 'tasks' %}"
-            class="nav-link ps-4 {% if current == 'tasks' %}active{% endif %}">
-            Tasks
-          </a>
-
-          <a href="{% url 'tickets' %}"
-            class="nav-link ps-4 {% if current == 'tickets' %}active{% endif %}">
-            Tickets
-          </a>
-
-        </div>
-      </div>
+    
+      <button type="button"
+              class="btn btn-outline-light w-100 text-center"
+              data-bs-toggle="modal"
+              data-bs-target="#switchPlatformModal">
+        Switch Platform
+      </button>
 
       <hr class="border-light">
 
       <!-- Sign out -->
       <form action="{% url 'logout' %}" method="post">
         {% csrf_token %}
-        <button type="submit" class="btn btn-light w-100">Sign out</button>
+        <button type="submit" class="btn btn-outline-light w-100">
+          Sign out
+        </button>
       </form>
-
-      <hr class="border-light">
-
-      <a href="#"
-        class="nav-link"
-        data-bs-toggle="modal"
-        data-bs-target="#switchPlatformModal">
-        Switch Platform
-      </a>
 
       {% endwith %}
 
@@ -455,54 +526,104 @@
     <!-- Dashboard -->
     <a href="{% url 'staff-dashboard' %}"
       class="nav-link {% if current == 'staff-dashboard' %}active{% endif %}">
-      Dashboard
+      Main Dashboard
     </a>
 
-    <!-- Clients -->
-    <a href="{% url 'staff-clients' %}"
-      class="nav-link {% if current == 'staff-clients' or current == 'client-view' or current == 'client-edit' or current == 'client-create' %}active{% endif %}">
-      Clients
-    </a>
+    
+
+
+    <!-- Client Maintenance -->
+    <div class="mb-2">
+
+      <a class="nav-link {% if current == 'client-dashboard' or current == 'staff-prospects' or current == 'staff-prospect-detail' or current == 'staff-clients' or current == 'client-view' or current == 'client-edit' or current == 'client-create' or current == 'client-compliance-edit' or current == 'client-edit-operations' %}active{% endif %}"
+        data-bs-toggle="collapse"
+        href="#clientMenuDesktop"
+        role="button"
+        aria-controls="clientMenuDesktop"
+        aria-expanded="{% if current == 'client-dashboard' or current == 'staff-prospects' or current == 'staff-prospect-detail' or current == 'staff-clients' or current == 'client-view' or current == 'client-edit' or current == 'client-create' or current == 'client-compliance-edit' or current == 'client-edit-operations' %}true{% else %}false{% endif %}">
+        Client Maintenance
+      </a>
+
+      <div class="collapse {% if current == 'client-dashboard' or current == 'staff-prospects' or current == 'staff-prospect-detail' or current == 'staff-clients' or current == 'client-view' or current == 'client-edit' or current == 'client-create' or current == 'client-compliance-edit' or current == 'client-edit-operations' %}show{% endif %}"
+          id="clientMenuDesktop"
+          data-bs-parent="#desktopAccordion">
+
+        <a href="{% url 'client-dashboard' %}"
+          class="nav-link ps-4 {% if current == 'client-dashboard' %}active{% endif %}">
+          Dashboard
+        </a>
+
+        <a href="{% url 'staff-prospects' %}"
+          class="nav-link ps-4 {% if current == 'staff-prospects' or current == 'staff-prospect-detail' %}active{% endif %}">
+          Prospects
+        </a>
+
+        <a href="{% url 'staff-clients' %}"
+          class="nav-link ps-4 {% if current == 'staff-clients' or current == 'client-view' or current == 'client-edit' or current == 'client-create' or current == 'client-compliance-edit' or current == 'client-edit-operations' %}active{% endif %}">
+          Clients
+        </a>
+
+      </div>
+
+    </div>
+
 
     <!-- Sales -->
     <div class="mb-2">
-      <a class="nav-link d-flex justify-content-between"
+
+      <a class="nav-link d-flex justify-content-between {% if current == 'staff-sales-dashboard' or current == 'staff-quotations' or current == 'quotation-create' or current == 'quotation-view' or current == 'quotation-edit' or current == 'staff-orders' or current == 'order-create' or current == 'order-view' or current == 'order-edit' or current == 'staff-invoices' %}active{% endif %}"
         data-bs-toggle="collapse"
         href="#salesMenuDesktop"
-        aria-expanded="{% if current == 'staff-orders' or current == 'staff-invoices' %}true{% else %}false{% endif %}">
+        aria-expanded="{% if current == 'staff-sales-dashboard' or current == 'staff-quotations' or current == 'quotation-create' or current == 'quotation-view' or current == 'quotation-edit' or current == 'staff-orders' or current == 'order-create' or current == 'order-view' or current == 'order-edit' or current == 'staff-invoices' %}true{% else %}false{% endif %}">
+
         <span>Sales</span>
+
       </a>
 
-      <div class="collapse {% if current == 'staff-orders' or current == 'staff-invoices' %}show{% endif %}"
+      <div class="collapse {% if current == 'staff-sales-dashboard' or current == 'staff-quotations' or current == 'quotation-create' or current == 'quotation-view' or current == 'quotation-edit' or current == 'staff-orders' or current == 'order-create' or current == 'order-view' or current == 'order-edit' or current == 'staff-invoices' %}show{% endif %}"
           id="salesMenuDesktop"
           data-bs-parent="#desktopAccordion">
+
+        <a href="{% url 'staff-sales-dashboard' %}"
+          class="nav-link ps-4 {% if current == 'staff-sales-dashboard' %}active{% endif %}">
+          Dashboard
+        </a>
+
         <a href="{% url 'staff-quotations' %}"
-          class="nav-link ps-4 {% if current == 'staff-quotations' %}active{% endif %}">
+          class="nav-link ps-4 {% if current == 'staff-quotations' or current == 'quotation-create' or current == 'quotation-view' or current == 'quotation-edit' %}active{% endif %}">
           Quotations
         </a>
+
         <a href="{% url 'staff-orders' %}"
-          class="nav-link ps-4 {% if current == 'staff-orders' %}active{% endif %}">
+          class="nav-link ps-4 {% if current == 'staff-orders' or current == 'order-create' or current == 'order-view' or current == 'order-edit' %}active{% endif %}">
           Orders
         </a>
+
         <a href="{% url 'staff-invoices' %}"
           class="nav-link ps-4 {% if current == 'staff-invoices' %}active{% endif %}">
           Invoices
         </a>
+
       </div>
+
     </div>
 
     <!-- Finance -->
     <div class="mb-2">
-      <a class="nav-link d-flex justify-content-between"
+      <a class="nav-link d-flex justify-content-between {% if current == 'staff-finance-dashboard' or current == 'staff-transactions' or current == 'staff-credit' or current == 'funder-list' or current == 'payment-list' %}active{% endif %}"
         data-bs-toggle="collapse"
         href="#financeMenuDesktop"
-        aria-expanded="{% if current == 'staff-transactions' or current == 'staff-credit' %}true{% else %}false{% endif %}">
-        <span>Finance</span>
+        aria-expanded="{% if current == 'staff-finance-dashboard' or current == 'staff-transactions' or current == 'staff-credit' or current == 'funder-list' or current == 'payment-list' %}true{% else %}false{% endif %}">
+          <span>Finance</span>
       </a>
 
-      <div class="collapse {% if current == 'staff-transactions' or current == 'staff-credit' %}show{% endif %}"
-          id="financeMenuDesktop"
-          data-bs-parent="#desktopAccordion">
+      <div class="collapse {% if current == 'staff-finance-dashboard' or current == 'staff-transactions' or current == 'staff-credit' or current == 'funder-list' or current == 'payment-list' %}show{% endif %}"
+        id="financeMenuDesktop"
+        data-bs-parent="#desktopAccordion">
+        <a href="{% url 'staff-finance-dashboard' %}"
+          class="nav-link ps-4 {% if current == 'staff-finance-dashboard' %}active{% endif %}">
+          Dashboard
+        </a>
         <a href="{% url 'staff-transactions' %}"
           class="nav-link ps-4 {% if current == 'staff-transactions' %}active{% endif %}">
           Transactions
@@ -524,16 +645,20 @@
 
     <!-- Logistics -->
     <div class="mb-2">
-      <a class="nav-link d-flex justify-content-between"
+      <a class="nav-link d-flex justify-content-between {% if current == 'staff-logistics-dashboard' or current == 'warehouse' or current == 'delivery' or current == 'monitor' %}active{% endif %}"
         data-bs-toggle="collapse"
         href="#logisticsMenuDesktop"
-        aria-expanded="{% if current == 'warehouse' or current == 'delivery' %}true{% else %}false{% endif %}">
-        <span>Logistics</span>
+        aria-expanded="{% if current == 'staff-logistics-dashboard' or current == 'warehouse' or current == 'delivery' or current == 'monitor' %}true{% else %}false{% endif %}">
+          <span>Logistics</span>
       </a>
 
-      <div class="collapse {% if current == 'warehouse' or current == 'delivery' %}show{% endif %}"
-          id="logisticsMenuDesktop"
-          data-bs-parent="#desktopAccordion">
+      <div class="collapse {% if current == 'staff-logistics-dashboard' or current == 'warehouse' or current == 'delivery' or current == 'monitor' %}show{% endif %}"
+        id="logisticsMenuDesktop"
+        data-bs-parent="#desktopAccordion">
+        <a href="{% url 'staff-logistics-dashboard' %}?view=warehouse"
+          class="nav-link ps-4 {% if current == 'staff-logistics-dashboard' %}active{% endif %}">
+          Dashboard
+        </a>
         <a href="{% url 'warehouse' %}?view=warehouse"
           class="nav-link ps-4 {% if current == 'warehouse' %}active{% endif %}">
           Warehouse
@@ -551,16 +676,21 @@
 
     <!-- Supply Chain -->
     <div class="mb-2">
-      <a class="nav-link d-flex justify-content-between"
+      <a class="nav-link d-flex justify-content-between {% if current == 'product_dashboard' or current == 'staff-suppliers' or current == 'staff-products' %}active{% endif %}"
         data-bs-toggle="collapse"
         href="#supplyChainMenuDesktop"
-        aria-expanded="{% if current == 'staff-suppliers' or current == 'staff-products' %}true{% else %}false{% endif %}">
-        <span>Supply Chain</span>
+        aria-controls="supplyChainMenuDesktop"
+        aria-expanded="{% if current == 'product_dashboard' or current == 'staff-suppliers' or current == 'staff-products' %}true{% else %}false{% endif %}">
+          <span>Supply Chain</span>
       </a>
 
-      <div class="collapse {% if current == 'staff-suppliers' or current == 'staff-products' %}show{% endif %}"
-          id="supplyChainMenuDesktop"
-          data-bs-parent="#desktopAccordion">
+      <div class="collapse {% if current == 'product_dashboard' or current == 'staff-suppliers' or current == 'staff-products' %}show{% endif %}"
+        id="supplyChainMenuDesktop"
+        data-bs-parent="#desktopAccordion">
+        <a href="{% url 'product_dashboard' %}"
+          class="nav-link ps-4 {% if current == 'product_dashboard' %}active{% endif %}">
+          Dashboard
+        </a>
         <a href="{% url 'staff-suppliers' %}"
           class="nav-link ps-4 {% if current == 'staff-suppliers' %}active{% endif %}">
           Suppliers
@@ -572,18 +702,53 @@
       </div>
     </div>
 
+    
+
+    <!-- Support -->
+    <div class="mb-2">
+      <a class="nav-link d-flex justify-content-between {% if current == 'staff-support-dashboard' or current == 'tasks' or current == 'tickets' %}active{% endif %}"
+        data-bs-toggle="collapse"
+        href="#supportMenuDesktop"
+        aria-controls="supportMenuDesktop"
+        aria-expanded="{% if current == 'staff-support-dashboard' or current == 'tasks' or current == 'tickets' %}true{% else %}false{% endif %}">
+          <span>Support</span>
+      </a>
+
+      <div class="collapse {% if current == 'staff-support-dashboard' or current == 'tasks' or current == 'tickets' %}show{% endif %}"
+        id="supportMenuDesktop"
+        data-bs-parent="#desktopAccordion">
+
+        <a href="{% url 'staff-support-dashboard' %}"
+          class="nav-link ps-4 {% if current == 'staff-support-dashboard' %}active{% endif %}">
+          Dashboard
+        </a>
+        <a href="{% url 'tasks' %}"
+          class="nav-link ps-4 {% if current == 'tasks' %}active{% endif %}">
+          Tasks
+        </a>
+
+        <a href="{% url 'tickets' %}"
+          class="nav-link ps-4 {% if current == 'tickets' %}active{% endif %}">
+          Tickets
+        </a>
+
+      </div>
+    </div>
+
+
     <!-- Profiles -->
     <div class="mb-2">
-      <a class="nav-link d-flex justify-content-between"
+      <a class="nav-link d-flex justify-content-between {% if current == 'my_profile' or current == 'staff_profile' or current == 'customer_profile' %}active{% endif %}"
         data-bs-toggle="collapse"
         href="#profilesMenuDesktop"
+        aria-controls="profilesMenuDesktop"
         aria-expanded="{% if current == 'my_profile' or current == 'staff_profile' or current == 'customer_profile' %}true{% else %}false{% endif %}">
-        <span>Profiles</span>
+          <span>Profiles</span>
       </a>
 
       <div class="collapse {% if current == 'my_profile' or current == 'staff_profile' or current == 'customer_profile' %}show{% endif %}"
-          id="profilesMenuDesktop"
-          data-bs-parent="#desktopAccordion">
+        id="profilesMenuDesktop"
+        data-bs-parent="#desktopAccordion">
         <a href="{% url 'my_profile' %}"
           class="nav-link ps-4 {% if current == 'my_profile' %}active{% endif %}">
           My Profile
@@ -599,463 +764,596 @@
       </div>
     </div>
 
-    <!-- Support -->
+    <hr class="border-light">
+
+    <!-- Switch Platform -->
     <div class="mb-2">
-      <a class="nav-link d-flex justify-content-between"
-        data-bs-toggle="collapse"
-        href="#supportMenuDesktop"
-        aria-expanded="{% if current == 'tasks' %}true{% else %}false{% endif %}">
-        <span>Support</span>
-      </a>
-
-      <div class="collapse {% if current in 'tasks tickets' %}show{% endif %}"
-          id="supportMenuDesktop"
-          data-bs-parent="#desktopAccordion">
-
-        <a href="{% url 'tasks' %}"
-          class="nav-link ps-4 {% if current == 'tasks' %}active{% endif %}">
-          Tasks
-        </a>
-
-        <a href="{% url 'tickets' %}"
-          class="nav-link ps-4 {% if current == 'tickets' %}active{% endif %}">
-          Tickets
-        </a>
-
-      </div>
+      <button type="button"
+              class="btn btn-outline-light btn-sm w-100 text-center py-1"
+              data-bs-toggle="modal"
+              data-bs-target="#switchPlatformModal">
+        Switch Platform
+      </button>
     </div>
 
+    
+
     <!-- Sign out -->
-    <div class="mt-3">
+    <div class="mt-2 mb-2">
       <form action="{% url 'logout' %}" method="post">
         {% csrf_token %}
         <button type="submit"
-                class="nav-link btn btn-link text-start w-100 p-0 text-white">
+                class="btn btn-outline-light btn-sm w-100 py-1">
           Sign out
         </button>
       </form>
     </div>
 
+
     <hr class="border-light">
 
-    <a href="#"
-      class="nav-link"
-      data-bs-toggle="modal"
-      data-bs-target="#switchPlatformModal">
-      Switch Platform
-    </a>
 
     {% endwith %}
 
   </aside>
 
 
-    <main class="content">
+  <main class="content">
 
-      <!-- Header -->
-      <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
         <div>
-          <h2 class="m-0">Edit Quotation #{{ quotation.id }}</h2>
+            <h2 class="m-0">Create Quotation</h2>
 
-          <div class="text-muted small mt-1">
-            {% if quotation.client %}
-              Client: {{ quotation.client }}
-            {% elif quotation.prospect %}
-              Prospect: {{ quotation.prospect }}
-            {% else %}
-              No linked target
-            {% endif %}
-            · Created {{ quotation.quotation_date|date:"Y-m-d H:i" }}
-          </div>
+            <div class="text-muted small mt-1">
+                Build a quotation before converting it into an order.
+            </div>
         </div>
 
-        <div class="d-flex gap-2">
-          <a href="{% url 'quotation-view' quotation.id %}" class="btn btn-outline-secondary">
-            Cancel
-          </a>
-
-          <a href="{% url 'staff-quotations' %}" class="btn btn-outline-secondary">
+        <a href="{% url 'staff-quotations' %}"
+           class="btn btn-outline-secondary">
             Back to Quotations
-          </a>
-        </div>
-      </div>
+        </a>
+    </div>
 
-      {% if messages %}
-        <div class="mt-3">
-          {% for message in messages %}
-            <div class="alert alert-{{ message.tags }}">{{ message }}</div>
-          {% endfor %}
-        </div>
-      {% endif %}
-
-      
-    <!-- TradeAssist facility snapshot: quotation stage (read-only) -->
-    <div class="card border-success shadow-sm mb-3">
-        <div class="card-header bg-white d-flex justify-content-between align-items-center">
-            <strong><i class="bi bi-wallet2 text-success me-2"></i>Trade Assist</strong>
-            <span class="badge text-bg-light">Indicative account snapshot</span>
-        </div>
-        <div class="card-body">
-            {% if quotation.client %}
-                {% if trade_assist_account %}
-                    <div class="row g-3">
-                        <div class="col-md-3">
-                            <div class="small text-muted">Account status</div>
-                            <div class="fw-semibold">
-                                {{ trade_assist_account.get_status_display|default:trade_assist_account.status }}
-                            </div>
-                        </div>
-                        <div class="col-md-3">
-                            <div class="small text-muted">Approved buying power</div>
-                            <div class="fw-semibold">R{{ trade_assist_account.credit_limit|default:0|floatformat:2|intcomma }}</div>
-                        </div>
-                        <div class="col-md-3">
-                            <div class="small text-muted">Available buying power</div>
-                            <div class="fw-semibold">R{{ trade_assist_available|floatformat:2|intcomma }}</div>
-                        </div>
-                        <div class="col-md-3">
-                            <div class="small text-muted">Customer contribution</div>
-                            <div class="fw-semibold">{{ trade_assist_account.credit_deposit_pct|default:100|floatformat:0 }}%</div>
-                        </div>
-                        <div class="col-md-3">
-                            <div class="small text-muted">Outstanding TA-funded amount</div>
-                            <div class="fw-semibold">R{{ trade_assist_account.outstanding|default:0|floatformat:2|intcomma }}</div>
-                        </div>
-                        <div class="col-md-3">
-                            <div class="small text-muted">Settlement term</div>
-                            <div class="fw-semibold">{{ trade_assist_account.get_payment_term_display|default:trade_assist_account.payment_term|default:"—" }}</div>
-                        </div>
-                        <div class="col-md-3">
-                            <div class="small text-muted">Next account due date</div>
-                            <div class="fw-semibold">{{ trade_assist_account.next_due_date|date:"Y-m-d"|default:"—" }}</div>
-                        </div>
-                    </div>
-                {% else %}
-                    <div class="text-muted">No TradeAssist facility is currently recorded for this client.</div>
-                {% endif %}
-            {% else %}
-                <div class="text-muted">
-                    This quotation is linked to a prospect. A TradeAssist facility snapshot will be available once the prospect has been converted to a client and an account is recorded.
+    
+    <!-- Trade Assist information: quotation stage -->
+    <div class="alert alert-info border-0 shadow-sm mb-3">
+        <div class="d-flex align-items-start gap-2">
+            <i class="bi bi-info-circle-fill mt-1"></i>
+            <div>
+                <strong>Trade Assist is assessed at order stage</strong>
+                <div class="small mt-1">
+                    This quotation does not reserve or use buying power and does not confirm Trade Assist approval.
+                    If accepted and converted into an order, the customer's current Trade Assist account status,
+                    available buying power and approved contribution terms will be checked at the appropriate
+                    payment/allocation stage. No buying-power amount is committed by creating or editing this quotation.
                 </div>
-            {% endif %}
-            {% if quotation.client and trade_assist_account %}
-                <hr>
-                <div id="trade-assist-estimate"
-                     data-status="{{ trade_assist_account.status }}"
-                     data-can-allocate="{% if trade_assist_account_active %}1{% else %}0{% endif %}"
-                     data-contribution="{{ trade_assist_contribution_pct }}"
-                     data-available="{{ trade_assist_available }}">
-                    <h6 class="mb-3">Indicative quotation payment breakdown</h6>
-                    <div class="row g-3">
-                        <div class="col-md-4">
-                            <div class="small text-muted">Customer pays upfront</div>
-                            <div class="fw-semibold" id="ta-upfront-amount">R{{ trade_assist_upfront_amount|floatformat:2|intcomma }}</div>
-                        </div>
-                        <div class="col-md-4">
-                            <div class="small text-muted">Indicative Trade Assist portion</div>
-                            <div class="fw-semibold" id="ta-deferred-amount">R{{ trade_assist_deferred_amount|floatformat:2|intcomma }}</div>
-                        </div>
-                        <div class="col-md-4">
-                            <div class="small text-muted">Settlement term</div>
-                            <div class="fw-semibold" id="ta-settlement-term">{{ trade_assist_account.get_payment_term_display|default:trade_assist_account.payment_term|default:"—" }}</div>
-                        </div>
-                    </div>
-                    <div class="mt-3" id="ta-estimate-message">
-                        {% if not trade_assist_account_active %}
-                            <div class="alert alert-warning py-2 mb-0">This Trade Assist account is not currently active for allocations. The customer must pay the full quotation amount upfront.</div>
-                        {% elif trade_assist_insufficient %}
-                            <div class="alert alert-warning py-2 mb-0">Available buying power is insufficient for this quotation. The customer must pay the full amount or the arrangement must be reviewed.</div>
-                        {% else %}
-                            <div class="alert alert-success py-2 mb-0">Indicative split only. Final eligibility and buying power must be rechecked when the order is processed.</div>
-                        {% endif %}
-                    </div>
-                </div>
-            {% endif %}
-            <hr>
-            <div class="small text-muted">
-                Informational snapshot only. Editing this quotation does not reserve or consume buying power,
-                create an allocation or guarantee funding. Account status, available buying power and approved
-                terms must be rechecked when the quotation is converted into an order and the upfront customer
-                contribution is verified.
             </div>
         </div>
     </div>
 
-<form method="post" class="mt-3">
+<form method="post">
+
         {% csrf_token %}
 
-        {% if form.non_field_errors %}
-          <div class="alert alert-danger">{{ form.non_field_errors }}</div>
-        {% endif %}
+        <!-- ===================================================== -->
+        <!-- QUOTATION DETAILS -->
+        <!-- ===================================================== -->
 
-        <div class="row g-3">
+        <div class="card mb-3">
 
-          <!-- Quotation Details -->
-          <div class="col-lg-6">
-            <div class="card">
-              <div class="card-header bg-white">
+            <div class="card-header bg-white">
                 <strong>Quotation Details</strong>
-              </div>
+            </div>
 
-              <div class="card-body">
-
-                <!-- Read-only target -->
-                <div class="mb-3">
-                  <label class="form-label">
-                    {% if quotation.client %}
-                      Client
-                    {% elif quotation.prospect %}
-                      Prospect
-                    {% else %}
-                      Quotation For
-                    {% endif %}
-                  </label>
-
-                  <input type="text"
-                        class="form-control"
-                        value="{% if quotation.client %}{{ quotation.client }}{% elif quotation.prospect %}{{ quotation.prospect }}{% else %}—{% endif %}"
-                        readonly>
-
-                  <div class="form-text">
-                    This cannot be changed after the quotation is created.
-                  </div>
-                </div>
-
-                <!-- Keep existing relation values submitted -->
-                <div class="d-none">
-                  {{ form.client }}
-                  {{ form.prospect }}
-                </div>
+            <div class="card-body">
 
                 <div class="row g-3">
-                  <div class="col-md-6">
-                    <label class="form-label">Quotation Date</label>
-                    <input type="text"
-                          class="form-control"
-                          value="{{ quotation.quotation_date|date:'Y-m-d H:i' }}"
-                          readonly>
-                  </div>
 
-                  <div class="col-md-3">
-                    <label class="form-label" for="{{ form.status.id_for_label }}">
-                      Status
-                    </label>
+                    <!-- TARGET TYPE -->
+                    <div class="col-md-12">
 
-                    <select name="{{ form.status.name }}"
-                            id="{{ form.status.id_for_label }}"
-                            class="form-select">
-                      {% for value, label in form.fields.status.choices %}
-                        <option value="{{ value }}"
-                          {% if form.status.value == value %}selected{% endif %}>
-                          {{ label }}
-                        </option>
-                      {% endfor %}
-                    </select>
+                        <label class="form-label">
+                            Quotation For
+                        </label>
 
-                    {% if form.status.errors %}
-                      <div class="text-danger small">
-                        {{ form.status.errors }}
-                      </div>
-                    {% endif %}
-                  </div>
+                        <div class="d-flex gap-4 mt-1">
 
-                  <div class="col-md-3">
-                    <label class="form-label">Valid Until</label>
-                    <input type="text"
-                          class="form-control"
-                          value="{{ quotation.valid_until|date:'Y-m-d' }}"
-                          readonly>
-                  </div>
-                </div>
+                            {% for radio in form.quotation_target %}
+                                <div class="form-check">
+                                    {{ radio.tag }}
 
-                <div class="mt-3">
-                  <label class="form-label">Customer Notes</label>
-                  {{ form.customer_notes }}
+                                    <label class="form-check-label"
+                                           for="{{ radio.id_for_label }}">
+                                        {{ radio.choice_label }}
+                                    </label>
+                                </div>
+                            {% endfor %}
 
-                  {% if form.customer_notes.errors %}
-                    <div class="text-danger small">
-                      {{ form.customer_notes.errors }}
+                        </div>
+
                     </div>
-                  {% endif %}
-                </div>
 
-              </div>
-            </div>
-          </div>
+                    <!-- CLIENT -->
+                    <div class="col-md-6"
+                         id="client-wrapper">
 
-          <!-- Quotation Totals -->
-          <div class="col-lg-6">
-            <div class="card">
-              <div class="card-header bg-white">
-                <strong>Quotation Totals</strong>
-              </div>
+                        <label class="form-label">
+                            Existing Client
+                        </label>
 
-              <div class="card-body">
+                        {{ form.client }}
 
-                <div class="d-none">
-                  {{ form.discount_total_excl }}
-                  {{ form.delivery_fee_excl }}
-                  {{ form.delivery_fee_vat_percent }}
-                </div>
-
-                <div class="row g-3">
-                  <div class="col-md-6">
-                    <label class="form-label">Total excl</label>
-                    <input type="text" id="order-total-excl" class="form-control" value="0.00" readonly>
-                  </div>
-
-                  <div class="col-md-6">
-                    <label class="form-label">VAT Amount</label>
-                    <input type="text" id="order-vat-amount" class="form-control" value="0.00" readonly>
-                  </div>
-
-                  <div class="col-md-6">
-                    <label class="form-label">Total Discount</label>
-                    <input type="text" id="order-discount-total" class="form-control" value="0.00" readonly>
-                  </div>
-
-                  <div class="col-md-6">
-                    <label class="form-label">Total incl</label>
-                    <input type="text" id="order-total-incl" class="form-control fw-bold" value="0.00" readonly>
-                  </div>
-                </div>
-
-                <div class="mt-3">
-                  <label class="form-label">Internal Notes</label>
-                  {{ form.notes }}
-
-                  {% if form.notes.errors %}
-                    <div class="text-danger small">
-                      {{ form.notes.errors }}
                     </div>
-                  {% endif %}
+
+                    <!-- PROSPECT -->
+                    <div class="col-md-6 d-none"
+                         id="prospect-wrapper">
+
+                        <label class="form-label">
+                            Prospect
+                        </label>
+
+                        {{ form.prospect }}
+
+                    </div>
+
+                    <!-- DATE -->
+                    <div class="col-md-3">
+
+                        <label class="form-label">
+                            Date
+                        </label>
+
+                        <input type="text"
+                               class="form-control"
+                               value="{{ now|date:'Y-m-d H:i' }}"
+                               readonly>
+
+                    </div>
+
+                    <!-- VALID -->
+                    <div class="col-md-3">
+
+                        <label class="form-label">
+                            Valid Until
+                        </label>
+
+                        <input type="text"
+                               class="form-control"
+                               value="+72 Hours"
+                               readonly>
+
+                    </div>
+
+                    <!-- STATUS -->
+                    <div class="col-md-3">
+
+                        <label class="form-label">
+                            Status
+                        </label>
+
+                        <input type="text"
+                               class="form-control"
+                               value="Draft"
+                               readonly>
+
+                    </div>
+
+                    <!-- NOTES -->
+                    <div class="col-md-12">
+
+                        <label class="form-label">
+                            Customer Notes
+                        </label>
+
+                        {{ form.customer_notes }}
+
+                    </div>
+
                 </div>
 
-              </div>
             </div>
-          </div>
 
-          <!-- Items -->
-          <div class="col-12">
-            <div class="card">
-              <div class="card-header bg-white d-flex justify-content-between align-items-center">
+        </div>
+
+        <!-- ===================================================== -->
+        <!-- ITEMS -->
+        <!-- ===================================================== -->
+
+        <div class="card mb-3">
+
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+
                 <strong>Items</strong>
 
-                <div class="d-flex gap-2 align-items-center">
-                  <span class="small text-muted">
-                    Product pricing is loaded automatically from active pricing.
-                  </span>
+                <button type="button"
+                        class="btn btn-sm btn-primary"
+                        id="add-item-btn">
 
-                  <button type="button" id="add-item-btn" class="btn btn-sm btn-outline-primary">
-                    Add item
-                  </button>
-                </div>
-              </div>
+                    + Add Item
 
-              <div class="card-body p-0">
+                </button>
+
+            </div>
+
+            <div class="card-body p-0">
+
                 {{ formset.management_form }}
 
                 <div class="table-responsive">
-                  <table class="table table-bordered table-striped mb-0">
-                    <thead>
-                      <tr class="align-middle">
-                        <th style="width: 16%">Category</th>
-                        <th style="width: 26%">Product</th>
-                        <th style="width: 8%">Qty</th>
-                        <th style="width: 12%">Unit Price excl</th>
-                        <th style="width: 8%">VAT %</th>
-                        <th style="width: 10%">VAT Amt</th>
-                        <th style="width: 14%">Discount (R / %)</th>
-                        <th style="width: 10%">Total</th>
-                        <th style="width: 6%" class="text-center">Remove</th>
-                      </tr>
-                    </thead>
 
-                    <tbody id="items-tbody">
-                      {% for f in formset.forms %}
-                        {{ f.id }}
+                    <table class="table table-bordered mb-0">
 
-                        <tr>
-                          <td>{{ f.category }}</td>
-                          <td>{{ f.product }}</td>
-                          <td>{{ f.quantity }}</td>
-                          <td>{{ f.unit_price_excl }}</td>
-                          <td>{{ f.vat_percent }}</td>
+                        <thead class="table-light">
 
-                          <td>
-                            <input type="text"
-                                  class="form-control vat-amount-field"
-                                  value="0.00"
-                                  readonly>
-                          </td>
+                            <tr>
 
-                          <td>
-                            <div class="d-flex gap-1">
-                            <input type="number" class="form-control discount-rand-field"
-                                   value="{{ f.discount_excl.value|default:'0.00' }}"
-                                   min="0" step="0.01" placeholder="R">
-                            <input type="number" class="form-control discount-percent-field"
-                                   value="0.00" min="0" max="100" step="0.01" placeholder="%">
-                          </div>
-                          <small class="text-muted">Rand discount excl. VAT</small>
-                          <div class="d-none">{{ f.discount_excl }}</div>
-                          </td>
+                                <th style="width:15%">
+                                    Category
+                                </th>
 
-                          <td>
-                            <input type="text"
-                                  class="form-control line-total-field"
-                                  value="0.00"
-                                  readonly>
-                          </td>
+                                <th style="width:25%">
+                                    Product
+                                </th>
 
-                          <td class="text-center">{{ f.DELETE }}</td>
-                        </tr>
+                                <th style="width:8%"
+                                    class="text-end">
+                                    Qty
+                                </th>
 
-                        {% if f.non_field_errors %}
-                          <tr>
-                            <td colspan="9" class="text-danger small">
-                              {{ f.non_field_errors }}
-                            </td>
-                          </tr>
-                        {% endif %}
-                      {% endfor %}
-                    </tbody>
+                                <th style="width:12%"
+                                    class="text-end">
+                                    Unit Price (Excl VAT)
+                                </th>
 
-                  </table>
+                                <th style="width:14%"
+                                    class="text-end">
+                                    Discount (R / %)
+                                </th>
+
+                                <th style="width:8%"
+                                    class="text-end">
+                                    VAT %
+                                </th>
+
+                                <th style="width:12%"
+                                    class="text-end">
+                                    VAT Amt
+                                </th>
+
+                                <th style="width:12%"
+                                    class="text-end">
+                                    Total
+                                </th>
+
+                                <th style="width:6%"
+                                    class="text-center">
+                                    Del
+                                </th>
+
+                            </tr>
+
+                        </thead>
+
+                        <tbody id="items-tbody">
+
+                            {% for form in formset %}
+
+                                <tr>
+
+                                    <td>
+                                        {{ form.category }}
+                                    </td>
+
+                                    <td>
+                                        {{ form.product }}
+                                    </td>
+
+                                    <td>
+                                        {{ form.quantity }}
+                                    </td>
+
+                                    <td>
+                                        {{ form.unit_price_excl }}
+                                    </td>
+
+                                    <!-- DISCOUNT % -->
+                                    <td>
+
+                                        <div class="d-flex gap-1">
+                                            <input type="number"
+                                                   class="form-control discount-rand-field"
+                                                   value="0.00" min="0" step="0.01"
+                                                   placeholder="R">
+                                            <input type="number"
+                                                   class="form-control discount-percent-field"
+                                                   value="0.00" min="0" max="100"
+                                                   step="0.01" placeholder="%">
+                                        </div>
+                                        <small class="text-muted">Rand discount excl. VAT</small>
+                                        <div class="d-none">{{ form.discount_excl }}</div>
+
+                                    </td>
+
+                                    <td>
+                                        {{ form.vat_percent }}
+                                    </td>
+
+                                    <td class="vat-amount text-end">
+                                        0.00
+                                    </td>
+
+                                    <td class="line-total text-end">
+                                        0.00
+                                    </td>
+
+                                    <td class="text-center">
+                                        {{ form.DELETE }}
+                                    </td>
+
+                                </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
                 </div>
-              </div>
+
             </div>
-          </div>
 
         </div>
 
-        <div class="d-flex justify-content-end mt-3 gap-2">
-          <a href="{% url 'quotation-view' quotation.id %}" class="btn btn-outline-secondary">
-            Cancel
-          </a>
+        <!-- ===================================================== -->
+        <!-- TOTALS -->
+        <!-- ===================================================== -->
 
-          <button type="submit" class="btn btn-primary">
-            Save Changes
-          </button>
+        <div class="card mb-3">
+
+            <div class="card-header bg-white">
+                <strong>Totals</strong>
+            </div>
+
+            <div class="card-body">
+
+                <div class="row g-3">
+
+                    <div class="col-md-3">
+
+                        <label class="form-label">
+                            Discount (Total)
+                        </label>
+
+                        {{ form.discount_total_excl }}
+
+                    </div>
+
+                    <div class="col-md-3">
+
+                        <label class="form-label">
+                            Delivery Fee
+                        </label>
+
+                        {{ form.delivery_fee_excl }}
+
+                    </div>
+
+                    <div class="col-md-3">
+
+                        <label class="form-label">
+                            Delivery VAT %
+                        </label>
+
+                        {{ form.delivery_fee_vat_percent }}
+
+                    </div>
+
+                </div>
+
+                <hr>
+
+                <div class="row text-end">
+
+                    <div class="col-md-4">
+
+                        <div class="text-muted small">
+                            Total Excl
+                        </div>
+
+                        <div id="total-excl"
+                             class="fw-bold">
+                            R0.00
+                        </div>
+
+                    </div>
+
+                    <div class="col-md-4">
+
+                        <div class="text-muted small">
+                            VAT
+                        </div>
+
+                        <div id="total-vat"
+                             class="fw-bold">
+                            R0.00
+                        </div>
+
+                    </div>
+
+                    <div class="col-md-4">
+
+                        <div class="text-muted small">
+                            Total Incl
+                        </div>
+
+                        <div id="total-inc"
+                             class="fw-bold text-success fs-5">
+                            R0.00
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
         </div>
 
-      </form>
+        <!-- ===================================================== -->
+        <!-- TRADEASSIST INDICATIVE BREAKDOWN (READ-ONLY) -->
+        <!-- ===================================================== -->
 
-    </main>
+        <div class="card mb-3" id="trade-assist-card">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <strong><i class="bi bi-wallet2 me-2 text-success"></i>TradeAssist Payment Arrangement</strong>
+                <span class="badge text-bg-secondary">Indicative only</span>
+            </div>
+            <div class="card-body">
+                <div id="trade-assist-message" class="text-muted">
+                    Select an existing client to check whether they have an active TradeAssist arrangement.
+                </div>
+
+                <div id="trade-assist-breakdown" class="d-none">
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-3">
+                            <div class="small text-muted">Customer contribution</div>
+                            <div class="fw-bold fs-5" id="ta-contribution-pct">—</div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="small text-muted">Settlement term</div>
+                            <div class="fw-bold fs-5" id="ta-payment-term">—</div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="small text-muted">Available buying power</div>
+                            <div class="fw-bold fs-5" id="ta-available">R0.00</div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="small text-muted">Account status</div>
+                            <div class="fw-bold fs-5" id="ta-status">—</div>
+                        </div>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="table table-sm table-bordered mb-2">
+                            <tbody>
+                                <tr>
+                                    <th>Quotation total</th>
+                                    <td class="text-end" id="ta-quotation-total">R0.00</td>
+                                </tr>
+                                <tr>
+                                    <th>Customer pays upfront</th>
+                                    <td class="text-end fw-semibold" id="ta-upfront">R0.00</td>
+                                </tr>
+                                <tr>
+                                    <th>TradeAssist portion</th>
+                                    <td class="text-end fw-semibold text-success" id="ta-deferred">R0.00</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div id="trade-assist-warning" class="alert alert-warning py-2 mb-0 d-none"></div>
+                <div class="small text-muted mt-2">
+                    This is an estimate based on the client's current account terms. It does not reserve or use buying power.
+                    Final availability is checked again during the order and payment process.
+                </div>
+            </div>
+        </div>
+
+        {{ trade_assist_accounts|json_script:"trade-assist-accounts-data" }}
+
+        <!-- ===================================================== -->
+        <!-- ACTIONS -->
+        <!-- ===================================================== -->
+
+        <div class="d-flex justify-content-end gap-2">
+
+            <a href="{% url 'staff-quotations' %}"
+               class="btn btn-outline-secondary">
+
+                Cancel
+
+            </a>
+
+            <button type="submit"
+                    class="btn btn-success">
+
+                Save Quotation
+
+            </button>
+
+        </div>
+
+    </form>
+
+  </main>
+
+  <script>
+  document.addEventListener("DOMContentLoaded", function () {
+
+      const radios = document.querySelectorAll(
+          'input[name="quotation_target"]'
+      );
+
+      const clientWrapper = document.getElementById(
+          "client-wrapper"
+      );
+
+      const prospectWrapper = document.getElementById(
+          "prospect-wrapper"
+      );
+
+      function toggleTargetFields() {
+
+          const selected =
+              document.querySelector(
+                  'input[name="quotation_target"]:checked'
+              )?.value;
+
+          if (selected === "prospect") {
+
+              clientWrapper.classList.add("d-none");
+              prospectWrapper.classList.remove("d-none");
+
+          } else {
+
+              prospectWrapper.classList.add("d-none");
+              clientWrapper.classList.remove("d-none");
+
+          }
+      }
+
+      radios.forEach(radio => {
+          radio.addEventListener("change", toggleTargetFields);
+      });
+
+      toggleTargetFields();
+
+  });
+  </script>
+
     <script type="text/template" id="empty-form-row">
         <tr>
             <td>{{ formset.empty_form.category }}</td>
             <td>{{ formset.empty_form.product }}</td>
             <td>{{ formset.empty_form.quantity }}</td>
             <td>{{ formset.empty_form.unit_price_excl }}</td>
+
             <td>
                 <div class="d-flex gap-1">
-                    <input type="number" class="form-control discount-rand-field" value="0.00" min="0" step="0.01" placeholder="R">
-                    <input type="number" class="form-control discount-percent-field" value="0.00" min="0" max="100" step="0.01" placeholder="%">
+                    <input type="number" class="form-control discount-rand-field"
+                           value="0.00" min="0" step="0.01" placeholder="R">
+                    <input type="number" class="form-control discount-percent-field"
+                           value="0.00" min="0" max="100" step="0.01" placeholder="%">
                 </div>
                 <small class="text-muted">Rand discount excl. VAT</small>
                 <div class="d-none">{{ formset.empty_form.discount_excl }}</div>
             </td>
+
             <td>{{ formset.empty_form.vat_percent }}</td>
             <td class="vat-amount text-end">0.00</td>
             <td class="line-total text-end">0.00</td>
@@ -1064,463 +1362,356 @@
     </script>
 
     <script>
-        document.addEventListener("DOMContentLoaded", function () {
+    document.addEventListener("DOMContentLoaded", function () {
 
-            const API_URL = "{% url 'ajax-products-by-category' %}";
-            const prefix = "items";
+        const API_URL = "{% url 'ajax-products-by-category' %}";
+        const prefix = "items";
 
-            const tbody = document.getElementById("items-tbody");
-            const addBtn = document.getElementById("add-item-btn");
-            const totalFormsInput = document.getElementById(`id_${prefix}-TOTAL_FORMS`);
-            const emptyTemplate = document.getElementById("empty-form-row").innerHTML;
+        const tbody = document.getElementById("items-tbody");
+        const addBtn = document.getElementById("add-item-btn");
+        const totalFormsInput = document.getElementById(`id_${prefix}-TOTAL_FORMS`);
+        const emptyTemplate = document.getElementById("empty-form-row").innerHTML;
 
-            function money(value) {
-                const num = parseFloat(value || "0");
-                return isNaN(num) ? "0.00" : num.toFixed(2);
+        const clientSelect = document.getElementById("id_client");
+        const tradeAssistAccounts = JSON.parse(
+            document.getElementById("trade-assist-accounts-data")?.textContent || "{}"
+        );
+
+        const taMessage = document.getElementById("trade-assist-message");
+        const taBreakdown = document.getElementById("trade-assist-breakdown");
+        const taWarning = document.getElementById("trade-assist-warning");
+
+        function money(value) {
+            const num = parseFloat(value || "0");
+            return isNaN(num) ? "0.00" : num.toFixed(2);
+        }
+
+        function updateTradeAssist(totalIncl) {
+            const clientId = clientSelect?.value || "";
+            const account = tradeAssistAccounts[clientId];
+
+            taBreakdown.classList.add("d-none");
+            taWarning.classList.add("d-none");
+            taWarning.className = "alert alert-warning py-2 mb-0 d-none";
+
+            if (!clientId) {
+                taMessage.textContent = "Select an existing client to check whether they have a TradeAssist arrangement.";
+                taMessage.classList.remove("d-none");
+                return;
             }
 
-            function calculateTotals() {
-                let totalExcl = 0;
-                let totalVat = 0;
-
-                tbody.querySelectorAll("tr").forEach(tr => {
-                    const qty = parseFloat(tr.querySelector('[name$="-quantity"]')?.value || 0);
-                    const unit = parseFloat(tr.querySelector('[name$="-unit_price_excl"]')?.value || 0);
-                    const disc = parseFloat(tr.querySelector('[name$="-discount_excl"]')?.value || 0);
-                    const vatPct = parseFloat(tr.querySelector('[name$="-vat_percent"]')?.value || 0);
-
-                    const lineExcl = (unit - disc) * qty;
-                    const vat = lineExcl * (vatPct / 100);
-
-                    totalExcl += lineExcl;
-                    totalVat += vat;
-                });
-
-                document.getElementById("total-excl").textContent = "R" + money(totalExcl);
-                document.getElementById("total-vat").textContent = "R" + money(totalVat);
-                document.getElementById("total-inc").textContent = "R" + money(totalExcl + totalVat);
+            if (!account) {
+                taMessage.textContent = "This client does not have a TradeAssist account. The quotation will use the normal payment arrangement.";
+                taMessage.classList.remove("d-none");
+                return;
             }
 
-            function calculateRow(tr) {
-                const qty = parseFloat(tr.querySelector('[name$="-quantity"]')?.value || 0);
-                const unit = parseFloat(tr.querySelector('[name$="-unit_price_excl"]')?.value || 0);
-                const disc = parseFloat(tr.querySelector('[name$="-discount_excl"]')?.value || 0);
-                const vatPct = parseFloat(tr.querySelector('[name$="-vat_percent"]')?.value || 0);
+            taMessage.classList.add("d-none");
+            taBreakdown.classList.remove("d-none");
 
-                const lineExcl = (unit - disc) * qty;
-                const vat = lineExcl * (vatPct / 100);
-                const lineInc = lineExcl + vat;
+            const contributionPct = Math.min(100, Math.max(0, parseFloat(account.contribution_pct || "100")));
+            const available = Math.max(0, parseFloat(account.available || "0"));
+            const upfront = totalIncl * contributionPct / 100;
+            const deferred = totalIncl - upfront;
+            const active = account.status === "ACTIVE";
+            const enoughBuyingPower = deferred <= available;
 
-                tr.querySelector(".vat-amount").textContent = money(vat);
-                tr.querySelector(".line-total").textContent = money(lineInc);
+            document.getElementById("ta-contribution-pct").textContent = money(contributionPct) + "%";
+            document.getElementById("ta-payment-term").textContent = account.payment_term || "Not specified";
+            document.getElementById("ta-available").textContent = "R" + money(available);
+            document.getElementById("ta-status").textContent = account.status || "Unknown";
+            document.getElementById("ta-quotation-total").textContent = "R" + money(totalIncl);
+            document.getElementById("ta-upfront").textContent = "R" + money(upfront);
+            document.getElementById("ta-deferred").textContent = "R" + money(deferred);
 
-                calculateTotals();
+            if (!active || !account.can_allocate) {
+                taWarning.textContent = "A TradeAssist account exists, but it is not currently active and available for allocation. The breakdown is indicative only; do not present the deferred portion as approved.";
+                taWarning.classList.remove("d-none");
+            } else if (!enoughBuyingPower) {
+                taWarning.textContent = "The indicative TradeAssist portion exceeds the client's available buying power by R" +
+                    money(deferred - available) +
+                    ". The quotation can still be created, but the full deferred portion is not currently covered.";
+                taWarning.classList.remove("d-none");
+            } else {
+                taWarning.className = "alert alert-success py-2 mb-0";
+                taWarning.textContent = "The client's current account terms and available buying power cover this indicative breakdown. Final allocation remains subject to the normal checks.";
+                taWarning.classList.remove("d-none");
             }
+        }
 
-            function applyProductPricing(tr) {
-                const product = tr.querySelector('[name$="-product"]');
-                const option = product.options[product.selectedIndex];
+        function calculateTotals() {
 
-                if (!option || !option.value) return;
+          let itemsExcl = 0;
+          let itemsVat = 0;
+          let itemsIncl = 0;
 
-                const price = option.dataset.priceExcl || "0";
-                const vat = option.dataset.vatPercent || "0";
+          tbody.querySelectorAll("tr").forEach(tr => {
 
-                const unitInput = tr.querySelector('[name$="-unit_price_excl"]');
-                const vatInput = tr.querySelector('[name$="-vat_percent"]');
+              const qty = parseFloat(
+                  tr.querySelector('[name$="-quantity"]')?.value || "0"
+              );
 
+              const unitExcl = parseFloat(
+                  tr.querySelector('[name$="-unit_price_excl"]')?.value || "0"
+              );
+
+              const discountExcl = parseFloat(
+                  tr.querySelector('[name$="-discount_excl"]')?.value || "0"
+              );
+              const vatPct = parseFloat(
+                  tr.querySelector('[name$="-vat_percent"]')?.value || "0"
+              );
+                            const netExcl = Math.max(0, unitExcl - discountExcl) * qty;
+              const vatAmount = netExcl * vatPct / 100;
+              itemsExcl += netExcl;
+              itemsVat += vatAmount;
+              itemsIncl += netExcl + vatAmount;
+
+          });
+
+          const discountTotal =
+              parseFloat(document.querySelector('[name="discount_total_excl"]')?.value || "0");
+
+          const deliveryFee =
+              parseFloat(document.querySelector('[name="delivery_fee_excl"]')?.value || "0");
+
+          const deliveryVatPct =
+              parseFloat(document.querySelector('[name="delivery_fee_vat_percent"]')?.value || "0");
+
+          const deliveryVat =
+              deliveryFee * (deliveryVatPct / 100);
+
+          const finalExcl =
+              Math.max(0, itemsExcl - discountTotal) + deliveryFee;
+
+          const finalVat =
+              itemsVat + deliveryVat;
+
+          const finalInc =
+              finalExcl + finalVat;
+
+          document.getElementById("total-excl").textContent =
+              "R" + money(finalExcl);
+
+          document.getElementById("total-vat").textContent =
+              "R" + money(finalVat);
+
+          document.getElementById("total-inc").textContent =
+              "R" + money(finalInc);
+
+          updateTradeAssist(finalInc);
+      }
+
+        function calculateRow(tr, source = "percent") {
+          const qty = parseFloat(tr.querySelector('[name$="-quantity"]')?.value || "0");
+          const unitExcl = parseFloat(tr.querySelector('[name$="-unit_price_excl"]')?.value || "0");
+          const vatPct = parseFloat(tr.querySelector('[name$="-vat_percent"]')?.value || "0");
+                    const randField = tr.querySelector(".discount-rand-field");
+          const percentField = tr.querySelector(".discount-percent-field");
+          const storedDiscount = tr.querySelector('[name$="-discount_excl"]');
+
+          let discountExcl = parseFloat(storedDiscount?.value || "0");
+          if (source === "rand") {
+              discountExcl = Math.max(0, parseFloat(randField?.value || "0"));
+              if (unitExcl > 0) discountExcl = Math.min(discountExcl, unitExcl);
+              if (percentField) percentField.value = unitExcl > 0 ? money(discountExcl / unitExcl * 100) : "0.00";
+          } else if (source === "percent") {
+              const pct = Math.min(100, Math.max(0, parseFloat(percentField?.value || "0")));
+              discountExcl = unitExcl * pct / 100;
+              if (randField) randField.value = money(discountExcl);
+          } else {
+              if (unitExcl > 0 && discountExcl > 0) {
+                  if (percentField) percentField.value = money(discountExcl / unitExcl * 100);
+                  if (randField) randField.value = money(discountExcl);
+              } else {
+                  if (percentField) percentField.value = "0.00";
+                  if (randField) randField.value = "0.00";
+              }
+          }
+
+          if (storedDiscount) storedDiscount.value = money(discountExcl);
+
+          const netExcl = Math.max(0, unitExcl - discountExcl) * qty;
+          const vatAmount = netExcl * vatPct / 100;
+          const lineInc = netExcl + vatAmount;
+          const vatEl = tr.querySelector(".vat-amount");
+          const totalEl = tr.querySelector(".line-total");
+          if (vatEl) vatEl.textContent = money(vatAmount);
+          if (totalEl) totalEl.textContent = money(lineInc);
+          calculateTotals();
+      }
+
+        function applyProductPricing(tr) {
+            const product = tr.querySelector('[name$="-product"]');
+            if (!product) return;
+
+            const option = product.options[product.selectedIndex];
+            if (!option || !option.value) return;
+
+            // unit_price_excl remains exclusive of VAT throughout.
+            const price = option.dataset.priceExcl || "0.00";
+            const vat = option.dataset.vatPercent || "0.00";
+
+            const unitInput = tr.querySelector('[name$="-unit_price_excl"]');
+            const vatInput = tr.querySelector('[name$="-vat_percent"]');
+
+            if (unitInput) {
                 unitInput.value = price;
-                vatInput.value = vat;
-
                 unitInput.readOnly = true;
+            }
+
+            if (vatInput) {
+                vatInput.value = vat;
                 vatInput.readOnly = true;
-
-                calculateRow(tr);
             }
 
-            function setOptions(select, items) {
-                select.innerHTML = `<option value="">— Select product —</option>`;
+            calculateRow(tr);
+        }
 
-                items.forEach(p => {
-                    const opt = document.createElement("option");
-                    opt.value = p.id;
-                    opt.textContent = p.text;
+        function setOptions(select, items, keepValue = false, previousText = "") {
+            const previousValue = keepValue ? select.value : "";
 
-                    opt.dataset.priceExcl = p.price_excl || "0";
-                    opt.dataset.vatPercent = p.vat_percent || "0";
+            select.innerHTML = `<option value="">— Select product —</option>`;
 
-                    select.appendChild(opt);
-                });
-            }
+            items.forEach(p => {
+                const opt = document.createElement("option");
+                opt.value = p.id;
+                opt.textContent = p.text;
+                // Keep the product's exclusive price in unit_price_excl.
+                // calculateRow() adds VAT once for display and totals.
+                const priceExcl = parseFloat(p.price_excl || "0");
+                const vatPercent = parseFloat(p.vat_percent || "0");
 
-            async function loadProducts(categoryId, productSelect) {
-                productSelect.innerHTML = `<option>Loading...</option>`;
-                productSelect.disabled = true;
-
-                try {
-                    const res = await fetch(`${API_URL}?category_id=${categoryId}`);
-                    const data = await res.json();
-                    setOptions(productSelect, data.results || []);
-                } catch {
-                    setOptions(productSelect, []);
-                }
-
-                productSelect.disabled = false;
-            }
-
-            function wireRow(tr) {
-                const cat = tr.querySelector('[name$="-category"]');
-                const prod = tr.querySelector('[name$="-product"]');
-
-                const qty = tr.querySelector('[name$="-quantity"]');
-                const disc = tr.querySelector('[name$="-discount_excl"]');
-
-                if (qty) qty.addEventListener("input", () => calculateRow(tr));
-                if (disc) disc.addEventListener("input", () => calculateRow(tr));
-
-                if (cat) {
-                    cat.addEventListener("change", () => {
-                        loadProducts(cat.value, prod);
-                    });
-                }
-
-                if (prod) {
-                    prod.addEventListener("change", () => {
-                        applyProductPricing(tr);
-                    });
-                }
-
-                calculateRow(tr);
-            }
-
-            // Existing rows
-            tbody.querySelectorAll("tr").forEach(wireRow);
-
-            // Add new row
-            addBtn.addEventListener("click", function () {
-                const index = parseInt(totalFormsInput.value);
-
-                const html = emptyTemplate.replace(/__prefix__/g, index);
-                tbody.insertAdjacentHTML("beforeend", html);
-
-                totalFormsInput.value = index + 1;
-
-                const newRow = tbody.lastElementChild;
-                wireRow(newRow);
+                opt.dataset.priceExcl = Number.isFinite(priceExcl)
+                    ? priceExcl.toFixed(2)
+                    : "0.00";
+                opt.dataset.vatPercent = Number.isFinite(vatPercent)
+                    ? vatPercent.toFixed(2)
+                    : "0.00";
+                select.appendChild(opt);
             });
 
-        });
-    </script>
+            if (keepValue && previousValue) {
+                select.value = previousValue;
 
-    <script>
-    document.addEventListener("DOMContentLoaded", function () {
-    const API_URL = "{% url 'ajax-products-by-category' %}";
-    const prefix = "{{ formset.prefix|default:prefix|default:'items' }}";
-
-    const tbody = document.getElementById("items-tbody");
-    const addBtn = document.getElementById("add-item-btn");
-    const totalFormsInput = document.getElementById(`id_${prefix}-TOTAL_FORMS`);
-    const emptyTemplate = document.getElementById("empty-form-row").innerHTML;
-
-    function money(value) {
-        const num = parseFloat(value || "0");
-        return isNaN(num) ? "0.00" : num.toFixed(2);
-    }
-
-    function updateTradeAssistEstimate(totalIncl) {
-        const panel = document.getElementById("trade-assist-estimate");
-        if (!panel) return;
-
-        const active = panel.dataset.canAllocate === "1";
-        const contributionPct = Math.min(100, Math.max(0, parseFloat(panel.dataset.contribution || "100")));
-        const available = Math.max(0, parseFloat(panel.dataset.available || "0"));
-        const upfrontEl = document.getElementById("ta-upfront-amount");
-        const deferredEl = document.getElementById("ta-deferred-amount");
-        const messageEl = document.getElementById("ta-estimate-message");
-
-        let upfront = totalIncl;
-        let deferred = 0;
-        let message = "";
-
-        if (!active) {
-            message = '<div class="alert alert-warning py-2 mb-0">This Trade Assist account is not currently active for allocations. The customer must pay the full quotation amount upfront.</div>';
-        } else {
-            const proposedUpfront = Math.round((totalIncl * contributionPct / 100) * 100) / 100;
-            const proposedDeferred = Math.round((totalIncl - proposedUpfront) * 100) / 100;
-
-            if (proposedDeferred <= available) {
-                upfront = proposedUpfront;
-                deferred = proposedDeferred;
-                message = '<div class="alert alert-success py-2 mb-0">Indicative split only. Final eligibility and buying power must be rechecked when the order is processed.</div>';
-            } else {
-                message = '<div class="alert alert-warning py-2 mb-0">Available buying power is insufficient for this quotation. The customer must pay the full amount or the arrangement must be reviewed.</div>';
+                if (!select.value && previousText) {
+                    const fallback = document.createElement("option");
+                    fallback.value = previousValue;
+                    fallback.textContent = previousText;
+                    fallback.selected = true;
+                    select.appendChild(fallback);
+                }
             }
         }
 
-        if (upfrontEl) upfrontEl.textContent = "R" + money(upfront);
-        if (deferredEl) deferredEl.textContent = "R" + money(deferred);
-        if (messageEl) messageEl.innerHTML = message;
-    }
+        async function loadProducts(categoryId, productSelect, keepValue = false) {
+            const previousText = productSelect.options[productSelect.selectedIndex]?.text || "";
 
-    function calculateQuotationTotals() {
-        let totalExcl = 0;
-        let totalVat = 0;
-        let totalDiscount = 0;
-        let totalIncl = 0;
+            productSelect.innerHTML = `<option value="">Loading...</option>`;
+            productSelect.disabled = true;
 
-        tbody.querySelectorAll("tr").forEach(tr => {
-        const qty = parseFloat(tr.querySelector('input[name$="-quantity"]')?.value || "0");
-        const unitExcl = parseFloat(tr.querySelector('input[name$="-unit_price_excl"]')?.value || "0");
-        const vatPct = parseFloat(tr.querySelector('input[name$="-vat_percent"]')?.value || "0");
-        const discountPerUnit = parseFloat(tr.querySelector('input[name$="-discount_excl"]')?.value || "0");
+            try {
+                const url = new URL(API_URL, window.location.origin);
+                url.searchParams.set("category_id", categoryId || "");
 
-        const grossExcl = qty * unitExcl;
-        const discountTotal = discountPerUnit * qty;
-        const netExcl = Math.max(0, grossExcl - discountTotal);
-        const vatAmount = netExcl * (vatPct / 100);
-        const lineIncl = netExcl + vatAmount;
+                const res = await fetch(url.toString(), {
+                    credentials: "same-origin",
+                    cache: "no-store"
+                });
 
-        totalExcl += netExcl;
-        totalVat += vatAmount;
-        totalDiscount += discountTotal;
-        totalIncl += lineIncl;
-        });
+                const data = await res.json();
 
-        const totalExclEl = document.getElementById("order-total-excl");
-        const vatAmountEl = document.getElementById("order-vat-amount");
-        const discountTotalEl = document.getElementById("order-discount-total");
-        const totalInclEl = document.getElementById("order-total-incl");
+                setOptions(productSelect, data.results || [], keepValue, previousText);
 
-        if (totalExclEl) totalExclEl.value = money(totalExcl);
-        if (vatAmountEl) vatAmountEl.value = money(totalVat);
-        if (discountTotalEl) discountTotalEl.value = money(totalDiscount);
-        if (totalInclEl) totalInclEl.value = money(totalIncl);
-        updateTradeAssistEstimate(totalIncl);
-    }
+                const tr = productSelect.closest("tr");
+                if (keepValue && tr) {
+                    applyProductPricing(tr);
+                }
 
-    function calculateRowTotals(tr, source = "hydrate") {
-        const qtyInput = tr.querySelector('input[name$="-quantity"]');
-        const unitInput = tr.querySelector('input[name$="-unit_price_excl"]');
-        const vatInput = tr.querySelector('input[name$="-vat_percent"]');
-        const discountExclInput = tr.querySelector('input[name$="-discount_excl"]');
-
-        const vatAmountField = tr.querySelector(".vat-amount-field");
-        const discountPercentField = tr.querySelector(".discount-percent-field");
-        const lineTotalField = tr.querySelector(".line-total-field");
-
-        const qty = parseFloat(qtyInput?.value || "0");
-        const unitExcl = parseFloat(unitInput?.value || "0");
-        const vatPct = parseFloat(vatInput?.value || "0");
-        const discountRandField = tr.querySelector(".discount-rand-field");
-        let discountPerUnit = parseFloat(discountExclInput?.value || "0");
-
-        if (source === "rand") {
-            discountPerUnit = Math.max(0, parseFloat(discountRandField?.value || "0"));
-            discountPerUnit = Math.min(discountPerUnit, unitExcl);
-            if (discountPercentField) discountPercentField.value = unitExcl > 0 ? money(discountPerUnit / unitExcl * 100) : "0.00";
-        } else if (source === "percent") {
-            const pct = Math.min(100, Math.max(0, parseFloat(discountPercentField?.value || "0")));
-            discountPerUnit = unitExcl * pct / 100;
-            if (discountRandField) discountRandField.value = money(discountPerUnit);
-        } else {
-            if (unitExcl > 0 && discountPerUnit > 0) {
-                if (discountPercentField) discountPercentField.value = money(discountPerUnit / unitExcl * 100);
-                if (discountRandField) discountRandField.value = money(discountPerUnit);
-            } else {
-                if (discountPercentField) discountPercentField.value = "0.00";
-                if (discountRandField) discountRandField.value = "0.00";
+            } catch {
+                setOptions(productSelect, [], keepValue, previousText);
             }
+
+            productSelect.disabled = false;
         }
-        const grossExcl = qty * unitExcl;
-        const discountTotal = discountPerUnit * qty;
-        const netExcl = Math.max(0, grossExcl - discountTotal);
-        const vatAmount = netExcl * (vatPct / 100);
-        const lineTotal = netExcl + vatAmount;
 
-        if (discountExclInput) discountExclInput.value = money(discountPerUnit);
-        if (vatAmountField) vatAmountField.value = money(vatAmount);
-        if (lineTotalField) lineTotalField.value = money(lineTotal);
+        function wireRow(tr) {
+            const cat = tr.querySelector('[name$="-category"]');
+            const prod = tr.querySelector('[name$="-product"]');
 
-        calculateQuotationTotals();
-    }
+            const qty = tr.querySelector('[name$="-quantity"]');
+            const disc = tr.querySelector('[name$="-discount_excl"]');
+            const discRand = tr.querySelector('.discount-rand-field');
+            const discPercent = tr.querySelector('.discount-percent-field');
+            const unit = tr.querySelector('[name$="-unit_price_excl"]');
+            const vat = tr.querySelector('[name$="-vat_percent"]');
 
-    function hydrateDiscountPercent(tr) {
-        const unitInput = tr.querySelector('input[name$="-unit_price_excl"]');
-        const discountExclInput = tr.querySelector('input[name$="-discount_excl"]');
-        const discountPercentField = tr.querySelector(".discount-percent-field");
-        const discountRandField = tr.querySelector(".discount-rand-field");
+            if (unit) unit.readOnly = true;
+            if (vat) vat.readOnly = true;
 
-        const unitExcl = parseFloat(unitInput?.value || "0");
-        const discountPerUnit = parseFloat(discountExclInput?.value || "0");
+            if (qty) qty.addEventListener("input", () => calculateRow(tr, "hydrate"));
+            if (discRand) discRand.addEventListener("input", () => calculateRow(tr, "rand"));
+            if (discPercent) discPercent.addEventListener("input", () => calculateRow(tr, "percent"));
 
-        if (discountRandField) discountRandField.value = money(discountPerUnit);
-        if (discountPercentField) {
-            discountPercentField.value = unitExcl > 0 ? money((discountPerUnit / unitExcl) * 100) : "0.00";
+            if (cat && prod) {
+                cat.addEventListener("change", () => {
+                    prod.value = "";
+
+                    if (cat.value) {
+                        loadProducts(cat.value, prod, false);
+                    } else {
+                        setOptions(prod, []);
+                    }
+
+                    calculateRow(tr);
+                });
+
+                prod.addEventListener("change", () => {
+                    applyProductPricing(tr);
+                });
+
+                if (cat.value) {
+                    loadProducts(cat.value, prod, true);
+                }
+            }
+
+            calculateRow(tr);
         }
-    }
 
-    function setOptions(selectEl, options, keepValue = false, previousText = "") {
-        const prev = keepValue ? selectEl.value : "";
-
-        selectEl.innerHTML = "";
-
-        const opt0 = document.createElement("option");
-        opt0.value = "";
-        opt0.textContent = options.length ? "— Select product —" : "No products";
-        selectEl.appendChild(opt0);
-
-        options.forEach(o => {
-        const opt = document.createElement("option");
-        opt.value = o.id;
-        opt.textContent = o.text;
-        opt.dataset.priceExcl = o.price_excl || "0.00";
-        opt.dataset.vatPercent = o.vat_percent || "0.00";
-        selectEl.appendChild(opt);
+        document.querySelectorAll(
+            '[name="discount_total_excl"], [name="delivery_fee_excl"], [name="delivery_fee_vat_percent"]'
+        ).forEach(input => {
+            input.addEventListener("input", calculateTotals);
         });
 
-        if (keepValue && prev) {
-        selectEl.value = prev;
-
-        if (!selectEl.value && previousText) {
-            const fallback = document.createElement("option");
-            fallback.value = prev;
-            fallback.textContent = previousText;
-            fallback.selected = true;
-            selectEl.appendChild(fallback);
+        if (clientSelect) {
+            clientSelect.addEventListener("change", calculateTotals);
         }
-        }
-    }
 
-    function setOptionsToLoading(selectEl) {
-        selectEl.innerHTML = "";
-        const opt = document.createElement("option");
-        opt.value = "";
-        opt.textContent = "Loading products...";
-        selectEl.appendChild(opt);
-    }
-
-    async function loadProductsForCategory(catId, productSelect, { keepValue = false } = {}) {
-        const prevVal = productSelect.value || "";
-        const prevText = productSelect.options[productSelect.selectedIndex]?.text || "";
-
-        setOptionsToLoading(productSelect);
-        productSelect.disabled = true;
-
-        try {
-        const url = new URL(API_URL, window.location.origin);
-        url.searchParams.set("category_id", catId || "");
-
-        const res = await fetch(url.toString(), {
-            credentials: "same-origin",
-            cache: "no-store"
+        document.querySelectorAll('input[name="quotation_target"]').forEach(radio => {
+            radio.addEventListener("change", calculateTotals);
         });
 
-        const data = await res.json();
+        tbody.querySelectorAll("tr").forEach(wireRow);
 
-        setOptions(productSelect, data.results || [], keepValue, prevText);
+        addBtn.addEventListener("click", function () {
+            const index = parseInt(totalFormsInput.value || "0", 10);
+            const html = emptyTemplate.replace(/__prefix__/g, index);
 
-        if (keepValue && prevVal) {
-            productSelect.value = prevVal;
-        }
+            tbody.insertAdjacentHTML("beforeend", html);
+            totalFormsInput.value = index + 1;
 
-        const tr = productSelect.closest("tr");
-        if (tr) calculateRowTotals(tr);
+            const newRow = tbody.lastElementChild;
+            wireRow(newRow);
 
-        } catch (e) {
-        setOptions(productSelect, [], keepValue, prevText);
-        } finally {
-        productSelect.disabled = false;
-        }
-    }
-
-    function applyProductPricing(tr) {
-        const prodSel = tr.querySelector('select[name$="-product"]');
-        const priceInput = tr.querySelector('input[name$="-unit_price_excl"]');
-        const vatInput = tr.querySelector('input[name$="-vat_percent"]');
-
-        if (!prodSel) return;
-
-        const selectedOption = prodSel.options[prodSel.selectedIndex];
-
-        if (!selectedOption || !selectedOption.value) return;
-
-        const priceExcl = selectedOption.dataset.priceExcl || "0.00";
-        const vatPercent = selectedOption.dataset.vatPercent || "0.00";
-
-        if (priceInput) priceInput.value = priceExcl;
-        if (vatInput) vatInput.value = vatPercent;
-
-        calculateRowTotals(tr);
-    }
-
-    function wireRow(tr) {
-        const catSel = tr.querySelector('select[name$="-category"]');
-        const prodSel = tr.querySelector('select[name$="-product"]');
-
-        const qtyInput = tr.querySelector('input[name$="-quantity"]');
-        const unitInput = tr.querySelector('input[name$="-unit_price_excl"]');
-        const vatInput = tr.querySelector('input[name$="-vat_percent"]');
-        const discountPercentField = tr.querySelector(".discount-percent-field");
-        const discountRandField = tr.querySelector(".discount-rand-field");
-
-        if (unitInput) unitInput.readOnly = true;
-        if (vatInput) vatInput.readOnly = true;
-
-        hydrateDiscountPercent(tr);
-
-        if (qtyInput) qtyInput.addEventListener("input", () => calculateRowTotals(tr, "hydrate"));
-        if (discountPercentField) discountPercentField.addEventListener("input", () => calculateRowTotals(tr, "percent"));
-        if (discountRandField) discountRandField.addEventListener("input", () => calculateRowTotals(tr, "rand"));
-
-        if (!catSel || !prodSel) {
-        calculateRowTotals(tr);
-        return;
-        }
-
-        catSel.addEventListener("change", () => {
-        const catId = catSel.value || "";
-        prodSel.value = "";
-
-        if (catId) {
-            loadProductsForCategory(catId, prodSel, { keepValue: false });
-        } else {
-            setOptions(prodSel, []);
-        }
-
-        calculateRowTotals(tr);
+            calculateTotals();
         });
 
-        prodSel.addEventListener("change", () => {
-        applyProductPricing(tr);
-        });
+        calculateTotals();
 
-        if (catSel.value) {
-        loadProductsForCategory(catSel.value, prodSel, { keepValue: true });
-        }
-
-        calculateRowTotals(tr);
-    }
-
-    tbody.querySelectorAll("tr").forEach(wireRow);
-
-    addBtn?.addEventListener("click", function () {
-        const index = parseInt(totalFormsInput.value || "0", 10);
-        const rowHtml = emptyTemplate.replace(/__prefix__/g, String(index));
-
-        tbody.insertAdjacentHTML("beforeend", rowHtml);
-        totalFormsInput.value = index + 1;
-
-        const rows = tbody.querySelectorAll("tr");
-        const newRow = rows[rows.length - 1];
-
-        wireRow(newRow);
-        calculateQuotationTotals();
-    });
-
-    calculateQuotationTotals();
+      // unit_price_excl is already exclusive; do not convert it on submit.
     });
     </script>
-
-        
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

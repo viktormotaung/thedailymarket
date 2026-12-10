@@ -95,6 +95,472 @@
       height: 100% !important;
       display: block;
     }
+
+    /* Management dashboard */
+    .dashboard-shell { max-width: 1600px; margin: 0 auto; }
+    .dashboard-heading { padding: 8px 2px 2px; }
+    .eyebrow { color: #278653; font-size: .68rem; font-weight: 800; letter-spacing: .12em; margin-bottom: 7px; }
+    .dashboard-title { color: #17251d; font-size: clamp(1.65rem, 3vw, 2.25rem); font-weight: 750; letter-spacing: -.04em; }
+    .section-heading { display:flex; align-items:end; justify-content:space-between; gap:12px; margin-bottom:14px; }
+    .section-heading h2, .panel-header h2 { color:#17251d; font-size:1.1rem; font-weight:750; margin:0; letter-spacing:-.02em; }
+    .section-note { color:#7b867f; font-size:.78rem; }
+    .metric-card { display:block; height:100%; background:#fff; border:1px solid #e7ece8; border-radius:16px; padding:18px; color:inherit; text-decoration:none; box-shadow:0 4px 18px rgba(20,50,32,.035); transition:transform .18s ease, box-shadow .18s ease; }
+    .metric-card:hover { color:inherit; transform:translateY(-2px); box-shadow:0 8px 24px rgba(20,50,32,.08); }
+    .metric-top { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+    .metric-label { color:#68756d; font-size:.8rem; font-weight:650; }
+    .metric-icon, .snapshot-icon, .activity-icon { width:36px; height:36px; display:grid; place-items:center; border-radius:11px; background:#edf6f0; color:#187344; flex:0 0 auto; }
+    .metric-value { color:#17251d; font-size:clamp(1.25rem,2vw,1.8rem); font-weight:780; letter-spacing:-.045em; margin:13px 0 5px; overflow-wrap:anywhere; }
+    .metric-foot { color:#849087; font-size:.72rem; }
+    .panel-card { background:#fff; border:1px solid #e7ece8; border-radius:16px; padding:20px; box-shadow:0 4px 18px rgba(20,50,32,.035); }
+    .panel-header { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; margin-bottom:18px; }
+    .panel-header p { color:#849087; font-size:.76rem; margin:5px 0 0; }
+    .panel-action { color:#187344; font-size:.76rem; font-weight:700; text-decoration:none; white-space:nowrap; }
+    .panel-action:hover { color:#0b5c39; text-decoration:underline; }
+    .dashboard-chart { height:285px; }
+    .snapshot-row { display:flex; align-items:center; gap:11px; padding:13px 0; border-bottom:1px solid #eef1ee; color:inherit; text-decoration:none; }
+    .snapshot-row:last-of-type { border-bottom:0; }
+    .snapshot-row:hover .snapshot-copy strong { color:#187344; }
+    .snapshot-copy { display:flex; flex-direction:column; min-width:0; flex:1; }
+    .snapshot-copy strong { font-size:.82rem; font-weight:700; }
+    .snapshot-copy small { color:#89938d; font-size:.7rem; }
+    .snapshot-number { font-size:.88rem; font-weight:750; text-align:right; white-space:nowrap; }
+    .snapshot-footnote { background:#f6f8f6; color:#7c8880; border-radius:9px; padding:10px; font-size:.68rem; line-height:1.45; margin-top:10px; }
+    .dashboard-table { font-size:.79rem; }
+    .dashboard-table thead th { color:#8a958e; font-size:.66rem; text-transform:uppercase; letter-spacing:.07em; font-weight:750; border-bottom-color:#edf0ed; padding:10px 12px; }
+    .dashboard-table tbody td { padding:13px 12px; border-bottom-color:#f0f2f0; }
+    .table-indicator { display:inline-block; background:#edf6f0; color:#187344; border-radius:20px; padding:4px 9px; font-size:.66rem; font-weight:700; }
+    .activity-list { display:flex; flex-direction:column; }
+    .activity-item { display:flex; align-items:center; gap:11px; padding:12px 0; border-bottom:1px solid #eef1ee; }
+    .activity-item:last-child { border-bottom:0; }
+    .activity-copy { min-width:0; flex:1; display:flex; flex-direction:column; }
+    .activity-copy strong { font-size:.8rem; }
+    .activity-copy small { color:#87928b; font-size:.7rem; }
+    .activity-date { color:#718078; font-size:.68rem; white-space:nowrap; }
+    .empty-state { min-height:150px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; color:#89948d; text-align:center; padding:24px; }
+    .empty-state i { font-size:1.5rem; color:#9aada0; }
+    .empty-state strong { color:#46534b; font-size:.83rem; }
+    .empty-state span { font-size:.72rem; }
+    .empty-state.compact { min-height:90px; }
+    .task-tile { height:100%; padding:13px; border:1px solid #edf0ed; border-radius:11px; background:#fbfcfb; }
+    .task-reference { color:#87928b; font-size:.62rem; font-weight:800; letter-spacing:.07em; }
+    .task-status { color:#187344; background:#edf6f0; border-radius:20px; padding:3px 7px; font-size:.62rem; font-weight:700; }
+    .task-description { color:#26342b; font-size:.78rem; font-weight:650; min-height:38px; overflow-wrap:anywhere; }
+    .task-date { color:#8a958e; font-size:.66rem; margin-top:8px; }
+    .dashboard-disclaimer { display:flex; align-items:flex-start; gap:8px; color:#7e8982; font-size:.7rem; padding:5px 2px 18px; }
+    .dashboard-range .btn { font-size:.76rem; }
+    @media (max-width: 575.98px) {
+      .content { padding:14px 10px; }
+      .panel-card { padding:15px; border-radius:13px; }
+      .metric-card { padding:13px; border-radius:13px; }
+      .metric-value { font-size:1.25rem; }
+      .dashboard-heading { align-items:flex-start !important; }
+      .dashboard-range { width:100%; }
+      .dashboard-range .btn { flex:1; padding-left:7px; padding-right:7px; }
+      .section-note { display:none; }
+      .dashboard-chart { height:220px; }
+    }
+
+  
+    /* =========================================================
+       MOBILE / TABLET OPTIMISATION
+       Keeps the existing desktop design and dashboard content.
+       ========================================================= */
+
+    html, body {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    main.content,
+    .dashboard-shell,
+    .dashboard-shell > .row,
+    .dashboard-shell section {
+      min-width: 0;
+    }
+
+    .dashboard-shell {
+      width: 100%;
+    }
+
+    .metric-card,
+    .panel-card,
+    .task-tile {
+      min-width: 0;
+    }
+
+    .metric-value,
+    .snapshot-number,
+    .activity-copy,
+    .task-description {
+      overflow-wrap: anywhere;
+    }
+
+    .dashboard-chart {
+      position: relative;
+      width: 100%;
+      max-width: 100%;
+    }
+
+    .dashboard-chart canvas {
+      display: block;
+      max-width: 100% !important;
+    }
+
+    .dashboard-range {
+      max-width: 100%;
+    }
+
+    .dashboard-range .btn {
+      min-height: 40px;
+    }
+
+    .panel-action {
+      min-height: 36px;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    @media (min-width: 768px) and (max-width: 1199.98px) {
+      .dashboard-shell > .row.g-3.mb-4 > .col-xl-8 {
+        flex: 0 0 58.333333%;
+        width: 58.333333%;
+      }
+
+      .dashboard-shell > .row.g-3.mb-4 > .col-xl-4 {
+        flex: 0 0 41.666667%;
+        width: 41.666667%;
+      }
+
+      .dashboard-shell > .row.g-3.mb-4 > .col-xl-7 {
+        flex: 0 0 58.333333%;
+        width: 58.333333%;
+      }
+
+      .dashboard-shell > .row.g-3.mb-4 > .col-xl-5 {
+        flex: 0 0 41.666667%;
+        width: 41.666667%;
+      }
+    }
+
+    @media (max-width: 991.98px) {
+      body {
+        overflow-x: hidden;
+      }
+
+      .sidebar-desktop {
+        display: none !important;
+      }
+
+      main.content {
+        width: 100%;
+        margin-left: 0 !important;
+        min-height: calc(100vh - 56px);
+        padding: 16px;
+      }
+
+      .dashboard-shell {
+        max-width: 100%;
+        padding-left: 0;
+        padding-right: 0;
+      }
+
+      .offcanvas.offcanvas-start {
+        width: min(88vw, 360px);
+        max-width: 100vw;
+      }
+
+      .dashboard-heading {
+        gap: 14px;
+      }
+
+      .dashboard-range {
+        display: flex;
+        width: 100%;
+      }
+
+      .dashboard-range .btn {
+        flex: 1 1 0;
+        white-space: nowrap;
+        padding-left: 8px;
+        padding-right: 8px;
+      }
+
+      .dashboard-chart {
+        height: 240px;
+      }
+
+      .panel-card {
+        height: auto;
+      }
+    }
+
+    @media (max-width: 575.98px) {
+      .navbar.d-lg-none {
+        position: sticky;
+        top: 0;
+        z-index: 1030;
+        min-height: 56px;
+      }
+
+      main.content {
+        padding: 12px;
+      }
+
+      .dashboard-heading {
+        align-items: flex-start !important;
+        padding: 4px 1px 0;
+        margin-bottom: 20px !important;
+      }
+
+      .dashboard-title {
+        font-size: 1.55rem;
+        line-height: 1.2;
+      }
+
+      .dashboard-heading .text-muted {
+        font-size: .72rem;
+        line-height: 1.4;
+      }
+
+      .dashboard-range .btn {
+        font-size: .7rem;
+        min-height: 42px;
+        padding: .45rem .25rem;
+      }
+
+      .eyebrow {
+        font-size: .61rem;
+        letter-spacing: .09em;
+      }
+
+      .section-heading {
+        align-items: flex-start;
+        margin-bottom: 11px;
+      }
+
+      .section-heading h2,
+      .panel-header h2 {
+        font-size: 1rem;
+      }
+
+      .section-note {
+        display: none;
+      }
+
+      .dashboard-shell .row.g-3 {
+        --bs-gutter-x: .65rem;
+        --bs-gutter-y: .65rem;
+      }
+
+      .metric-card {
+        padding: 12px;
+        border-radius: 12px;
+      }
+
+      .metric-label {
+        font-size: .72rem;
+        line-height: 1.25;
+      }
+
+      .metric-icon {
+        width: 30px;
+        height: 30px;
+        border-radius: 9px;
+        font-size: .9rem;
+      }
+
+      .metric-value {
+        font-size: clamp(1rem, 5vw, 1.3rem);
+        line-height: 1.2;
+        margin: 10px 0 5px;
+      }
+
+      .metric-foot {
+        font-size: .64rem;
+        line-height: 1.3;
+      }
+
+      .panel-card {
+        padding: 13px;
+        border-radius: 13px;
+      }
+
+      .panel-header {
+        gap: 8px;
+        margin-bottom: 13px;
+      }
+
+      .panel-header p {
+        font-size: .69rem;
+        line-height: 1.35;
+      }
+
+      .panel-action {
+        font-size: .68rem;
+        white-space: nowrap;
+      }
+
+      .dashboard-chart {
+        height: 205px;
+      }
+
+      .snapshot-row {
+        gap: 8px;
+        padding: 11px 0;
+      }
+
+      .snapshot-icon,
+      .activity-icon {
+        width: 32px;
+        height: 32px;
+        border-radius: 9px;
+      }
+
+      .snapshot-copy strong {
+        font-size: .75rem;
+      }
+
+      .snapshot-copy small {
+        font-size: .65rem;
+        line-height: 1.25;
+      }
+
+      .snapshot-number {
+        font-size: .76rem;
+      }
+
+      .snapshot-footnote {
+        font-size: .65rem;
+      }
+
+      .dashboard-table {
+        min-width: 520px;
+        font-size: .72rem;
+      }
+
+      .dashboard-table thead th,
+      .dashboard-table tbody td {
+        padding: 10px 9px;
+      }
+
+      .activity-item {
+        gap: 8px;
+        padding: 10px 0;
+      }
+
+      .activity-copy strong {
+        font-size: .74rem;
+      }
+
+      .activity-copy small {
+        font-size: .65rem;
+      }
+
+      .activity-date {
+        font-size: .62rem;
+      }
+
+      .task-tile {
+        padding: 11px;
+      }
+
+      .dashboard-disclaimer {
+        font-size: .65rem;
+        line-height: 1.45;
+        padding-bottom: 14px;
+      }
+
+      .dropdown-menu {
+        max-width: calc(100vw - 24px);
+      }
+    }
+
+    @media (max-width: 359.98px) {
+      main.content {
+        padding: 9px;
+      }
+
+      .dashboard-range .btn {
+        font-size: .64rem;
+      }
+
+      .metric-card {
+        padding: 10px;
+      }
+
+      .metric-label {
+        font-size: .67rem;
+      }
+
+      .metric-foot {
+        font-size: .6rem;
+      }
+
+      .panel-card {
+        padding: 11px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .metric-card {
+        transition: none;
+      }
+    }
+
+  
+    /* Mobile reporting-period buttons: use the entire content width */
+    @media (max-width: 575.98px) {
+      .dashboard-heading .dashboard-range,
+      .dashboard-range.btn-group {
+        display: flex !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        flex-wrap: nowrap !important;
+      }
+
+      .dashboard-heading .dashboard-range > .btn,
+      .dashboard-range.btn-group > .btn {
+        display: flex;
+        flex: 1 1 0 !important;
+        width: 25% !important;
+        min-width: 0;
+        justify-content: center;
+        align-items: center;
+        white-space: nowrap;
+        text-align: center;
+        padding-left: 4px;
+        padding-right: 4px;
+      }
+    }
+
+  
+    /* The range control sits inside a flex wrapper; make that wrapper
+       full-width too, otherwise the buttons only fill its intrinsic width. */
+    @media (max-width: 575.98px) {
+      .dashboard-heading > .d-flex {
+        display: flex !important;
+        flex: 0 0 100% !important;
+        width: 100% !important;
+        max-width: 100% !important;
+      }
+
+      .dashboard-heading > .d-flex > .dashboard-range {
+        flex: 1 1 100% !important;
+        width: 100% !important;
+        min-width: 100% !important;
+      }
+
+      .dashboard-heading > .d-flex > .dashboard-range > .btn {
+        flex: 1 1 25% !important;
+        width: 25% !important;
+      }
+    }
+
   </style>
 </head>
 <body>
@@ -968,155 +1434,263 @@
 
   </aside>
 
-
   <main class="content">
-    <div class="container-fluid">
+    <div class="container-fluid dashboard-shell">
 
-      <!-- ================= HEADER ================= -->
-      <div class="d-flex flex-column align-items-center text-center gap-2 mb-4">
-        <h2 class="m-0">Dashboard</h2>
-        <div class="btn-group">
-          <a class="btn {% if range == 'today' %}btn-success{% else %}btn-outline-success{% endif %}" href="?range=today">
-            Today
-          </a>
-          <a class="btn {% if range == '7d' %}btn-success{% else %}btn-outline-success{% endif %}" href="?range=7d">
-            Last 7 days
-          </a>
-        </div>
-      </div>
-
-      <!-- ================= KPI STRIP ================= -->
-      <div class="row g-3 mb-4">
-
-        <div class="col-md-2">
-          <div class="card p-3 text-center">
-            <div class="text-muted small">Orders</div>
-            <div class="fs-5 fw-semibold">{{ kpi_orders }}</div>
+      <div class="dashboard-heading d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+        <div>
+          <div class="eyebrow">THE DAILY MARKET · MANAGEMENT</div>
+          <h1 class="dashboard-title mb-1">Business overview</h1>
+          <div class="text-muted small">
+            {{ range_label }} · {{ period_start|date:"d M Y" }}{% if period_start != period_end %} – {{ period_end|date:"d M Y" }}{% endif %}
           </div>
         </div>
 
-        <div class="col-md-2">
-          <div class="card p-3 text-center">
-            <div class="text-muted small">Revenue</div>
-            <div class="fs-5 fw-semibold">
-              R{{ kpi_revenue|floatformat:2|intcomma }}
-            </div>
-          </div>
-        </div>
-
-        <div class="col-md-2">
-          <div class="card p-3 text-center">
-            <div class="text-muted small">Active Deliveries</div>
-            <div class="fs-5 fw-semibold">{{ kpi_deliveries }}</div>
-          </div>
-        </div>
-
-        <div class="col-md-2">
-          <div class="card p-3 text-center">
-            <div class="text-muted small">Credit Used</div>
-            <div class="fs-5 fw-semibold text-warning">
-              R{{ kpi_credit_used|floatformat:2|intcomma }}
-            </div>
-          </div>
-        </div>
-
-        <div class="col-md-2">
-          <div class="card p-3 text-center">
-            <div class="text-muted small">Open Tasks</div>
-            <div class="fs-5 fw-semibold">{{ kpi_open_tasks }}</div>
-          </div>
-        </div>
-
-        <div class="col-md-2">
-          <div class="card p-3 text-center">
-            <div class="text-muted small">New Clients</div>
-            <div class="fs-5 fw-semibold">{{ kpi_new_clients }}</div>
-          </div>
-        </div>
-
-      </div>
-
-
-      <!-- ================= SALES TREND ================= -->
-      <div class="card mb-4">
-        <div class="card-header bg-white fw-semibold">
-          Sales Trend · Orders per Day
-        </div>
-        <div class="card-body">
-          <div class="chart-wrap">
-            <canvas id="salesChart"></canvas>
+        <div class="d-flex flex-wrap align-items-center gap-2">
+          <div class="btn-group dashboard-range" role="group" aria-label="Reporting period">
+            <a class="btn {% if range == 'today' %}btn-success{% else %}btn-outline-success{% endif %}" href="?range=today">Today</a>
+            <a class="btn {% if range == '7d' %}btn-success{% else %}btn-outline-success{% endif %}" href="?range=7d">7 days</a>
+            <a class="btn {% if range == '30d' %}btn-success{% else %}btn-outline-success{% endif %}" href="?range=30d">30 days</a>
+            <a class="btn {% if range == 'month' %}btn-success{% else %}btn-outline-success{% endif %}" href="?range=month">This month</a>
           </div>
         </div>
       </div>
 
-      <!-- ================= NEEDS ATTENTION ================= -->
-      <div class="row g-3 mb-4">
-
-        <div class="col-md-6">
-          <div class="card h-100">
-            <div class="card-header bg-white fw-semibold">
-              Needs Attention
-            </div>
-            <ul class="list-group list-group-flush small">
-
-              <li class="list-group-item d-flex justify-content-between">
-                <span>Overdue Deliveries</span>
-                <span class="badge bg-danger">{{ alert_overdue_deliveries }}</span>
-              </li>
-
-              <li class="list-group-item d-flex justify-content-between">
-                <span>Clients Over Credit Limit</span>
-                <span class="badge bg-danger">{{ alert_credit_over }}</span>
-              </li>
-
-              <li class="list-group-item d-flex justify-content-between">
-                <span>Unverified Compliance Docs</span>
-                <span class="badge bg-warning">{{ alert_compliance_docs }}</span>
-              </li>
-
-              <li class="list-group-item d-flex justify-content-between">
-                <span>Overdue Tasks</span>
-                <span class="badge bg-warning">{{ alert_tasks }}</span>
-              </li>
-
-            </ul>
+      <!-- BUSINESS PERFORMANCE -->
+      <section class="mb-4">
+        <div class="section-heading">
+          <div>
+            <div class="eyebrow">01 / BUSINESS PERFORMANCE</div>
+            <h2>Business pulse</h2>
           </div>
+          <span class="section-note">Figures for the selected period</span>
         </div>
 
-        <!-- ================= OPERATIONAL SNAPSHOT ================= -->
-        <div class="col-md-6">
-          <div class="card h-100">
-            <div class="card-header bg-white fw-semibold">
-              Operational Snapshot
-            </div>
-            <div class="card-body small">
-
-              <div class="mb-2">
-                <strong>Orders:</strong>
-                {{ ops_orders_total }} total ·
-                {{ ops_orders_pending }} pending ·
-                {{ ops_orders_completed }} completed
+        <div class="row g-3">
+          <div class="col-6 col-xl-3">
+            <a class="metric-card metric-link" href="{% url 'staff-invoices' %}">
+              <div class="metric-top">
+                <span class="metric-label">Paid revenue</span>
+                <span class="metric-icon"><i class="bi bi-cash-stack"></i></span>
               </div>
+              <div class="metric-value">R{{ kpi_revenue|floatformat:2|intcomma }}</div>
+              <div class="metric-foot">{{ kpi_paid_invoices }} paid invoice{{ kpi_paid_invoices|pluralize }}</div>
+            </a>
+          </div>
 
-              <div class="mb-2">
-                <strong>Deliveries:</strong>
-                {{ ops_runs_total }} runs ·
-                {{ ops_runs_active }} active ·
-                {{ ops_runs_failed }} failed
+          <div class="col-6 col-xl-3">
+            <a class="metric-card metric-link" href="{% url 'staff-orders' %}">
+              <div class="metric-top">
+                <span class="metric-label">Orders received</span>
+                <span class="metric-icon"><i class="bi bi-bag-check"></i></span>
               </div>
+              <div class="metric-value">{{ kpi_orders|intcomma }}</div>
+              <div class="metric-foot">Orders dated in this period</div>
+            </a>
+          </div>
 
+          <div class="col-6 col-xl-3">
+            <a class="metric-card metric-link" href="{% url 'staff-clients' %}">
+              <div class="metric-top">
+                <span class="metric-label">New clients</span>
+                <span class="metric-icon"><i class="bi bi-person-plus"></i></span>
+              </div>
+              <div class="metric-value">{{ kpi_new_clients|intcomma }}</div>
+              <div class="metric-foot">{{ kpi_total_clients|intcomma }} client records in total</div>
+            </a>
+          </div>
+
+          <div class="col-6 col-xl-3">
+            <a class="metric-card metric-link" href="{% url 'tasks' %}">
+              <div class="metric-top">
+                <span class="metric-label">Open tasks</span>
+                <span class="metric-icon"><i class="bi bi-list-check"></i></span>
+              </div>
+              <div class="metric-value">{{ kpi_open_tasks|intcomma }}</div>
+              <div class="metric-foot">Current outstanding workload</div>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- SALES TREND + MANAGEMENT SNAPSHOT -->
+      <div class="row g-3 mb-4">
+        <div class="col-xl-8">
+          <section class="panel-card h-100">
+            <div class="panel-header">
               <div>
-                <strong>Warehouse:</strong>
-                {{ ops_picklists_pending }} picklists pending
+                <div class="eyebrow">02 / SALES ACTIVITY</div>
+                <h2>Order trend</h2>
+                <p>Orders received each day during the selected period</p>
               </div>
-
+              <a href="{% url 'staff-orders' %}" class="panel-action">View orders <i class="bi bi-arrow-up-right"></i></a>
             </div>
-          </div>
+            <div class="chart-wrap dashboard-chart">
+              <canvas id="salesChart" aria-label="Daily orders chart" role="img"></canvas>
+            </div>
+          </section>
         </div>
 
+        <div class="col-xl-4">
+          <section class="panel-card h-100">
+            <div class="panel-header">
+              <div>
+                <div class="eyebrow">03 / OPERATIONS</div>
+                <h2>Operating snapshot</h2>
+                <p>Activity during the selected period</p>
+              </div>
+            </div>
+
+            <a href="{% url 'delivery' %}" class="snapshot-row">
+              <span class="snapshot-icon"><i class="bi bi-truck"></i></span>
+              <span class="snapshot-copy"><strong>Delivery runs</strong><small>Scheduled in this period</small></span>
+              <strong class="snapshot-number">{{ kpi_deliveries|intcomma }}</strong>
+            </a>
+
+            <a href="{% url 'staff-clients' %}" class="snapshot-row">
+              <span class="snapshot-icon"><i class="bi bi-people"></i></span>
+              <span class="snapshot-copy"><strong>Client base</strong><small>Total client records</small></span>
+              <strong class="snapshot-number">{{ kpi_total_clients|intcomma }}</strong>
+            </a>
+
+            <a href="{% url 'staff-credit' %}" class="snapshot-row">
+              <span class="snapshot-icon"><i class="bi bi-wallet2"></i></span>
+              <span class="snapshot-copy"><strong>Recorded account utilisation</strong><small>Current account snapshot</small></span>
+              <strong class="snapshot-number">R{{ kpi_credit_used|floatformat:0|intcomma }}</strong>
+            </a>
+
+            <a href="{% url 'tasks' %}" class="snapshot-row">
+              <span class="snapshot-icon"><i class="bi bi-clipboard-check"></i></span>
+              <span class="snapshot-copy"><strong>Open tasks</strong><small>Across all dates</small></span>
+              <strong class="snapshot-number">{{ kpi_open_tasks|intcomma }}</strong>
+            </a>
+
+            <div class="snapshot-footnote">
+              Account utilisation is a current balance snapshot, not activity within the selected reporting period.
+            </div>
+          </section>
+        </div>
       </div>
 
-      
+      <!-- MANAGEMENT ATTENTION / RECENT ACTIVITY -->
+      <div class="row g-3 mb-4">
+        <div class="col-xl-7">
+          <section class="panel-card h-100">
+            <div class="panel-header">
+              <div>
+                <div class="eyebrow">04 / MANAGEMENT ATTENTION</div>
+                <h2>Recent orders</h2>
+                <p>Latest orders recorded in the selected period</p>
+              </div>
+              <a href="{% url 'staff-orders' %}" class="panel-action">All orders <i class="bi bi-arrow-up-right"></i></a>
+            </div>
+
+            {% if orders %}
+              <div class="table-responsive">
+                <table class="table dashboard-table align-middle mb-0">
+                  <thead>
+                    <tr>
+                      <th>Order</th>
+                      <th>Customer</th>
+                      <th>Date</th>
+                      <th class="text-end">Record</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {% for order in orders %}
+                      <tr>
+                        <td class="fw-semibold">#{{ order.pk }}</td>
+                        <td>{{ order.client|default:"—" }}</td>
+                        <td class="text-muted">{{ order.dashboard_ts|date:"d M, H:i" }}</td>
+                        <td class="text-end"><span class="table-indicator">Order</span></td>
+                      </tr>
+                    {% endfor %}
+                  </tbody>
+                </table>
+              </div>
+            {% else %}
+              <div class="empty-state">
+                <i class="bi bi-inbox"></i>
+                <strong>No orders in this period</strong>
+                <span>New orders will appear here when they are recorded.</span>
+              </div>
+            {% endif %}
+          </section>
+        </div>
+
+        <div class="col-xl-5">
+          <section class="panel-card h-100">
+            <div class="panel-header">
+              <div>
+                <div class="eyebrow">05 / LOGISTICS</div>
+                <h2>Delivery schedule</h2>
+                <p>Runs scheduled in the selected period</p>
+              </div>
+              <a href="{% url 'delivery' %}" class="panel-action">All runs <i class="bi bi-arrow-up-right"></i></a>
+            </div>
+
+            {% if deliveries %}
+              <div class="activity-list">
+                {% for run in deliveries %}
+                  <div class="activity-item">
+                    <span class="activity-icon"><i class="bi bi-truck"></i></span>
+                    <div class="activity-copy">
+                      <strong>Delivery run #{{ run.pk }}</strong>
+                      <small>{{ run.service_date|date:"D, d M Y" }} · {{ run.stops_count }} stop{{ run.stops_count|pluralize }}</small>
+                    </div>
+                    <span class="activity-date">Scheduled</span>
+                  </div>
+                {% endfor %}
+              </div>
+            {% else %}
+              <div class="empty-state">
+                <i class="bi bi-calendar2-check"></i>
+                <strong>No delivery runs in this period</strong>
+                <span>Scheduled delivery runs will appear here.</span>
+              </div>
+            {% endif %}
+          </section>
+        </div>
+      </div>
+
+      <!-- TASKS -->
+      <section class="panel-card mb-4">
+        <div class="panel-header">
+          <div>
+            <div class="eyebrow">06 / TEAM EXECUTION</div>
+            <h2>Latest tasks</h2>
+            <p>Tasks created during the selected period</p>
+          </div>
+          <a href="{% url 'tasks' %}" class="panel-action">Manage tasks <i class="bi bi-arrow-up-right"></i></a>
+        </div>
+
+        {% if tasks %}
+          <div class="row g-2">
+            {% for task in tasks %}
+              <div class="col-md-6 col-xl-3">
+                <div class="task-tile">
+                  <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
+                    <span class="task-reference">TASK #{{ task.pk }}</span>
+                    <span class="task-status">{{ task.get_status_display|default:task.status }}</span>
+                  </div>
+                  <div class="task-description">{{ task }}</div>
+                  <div class="task-date">{{ task.created_at|date:"d M Y · H:i" }}</div>
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="empty-state compact">
+            <i class="bi bi-check2-circle"></i>
+            <strong>No recently created tasks</strong>
+          </div>
+        {% endif %}
+      </section>
+
+      <div class="dashboard-disclaimer">
+        <i class="bi bi-info-circle"></i>
+        Paid revenue includes invoices marked paid in the selected period. Gross profit, operating profit and outstanding debt are not displayed until their source calculations and fields are verified.
+      </div>
 
     </div>
   </main>
@@ -1213,34 +1787,51 @@
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script>
-    // Chart data from Django
-    const labels = {{ sales_labels|safe }};
-    const dataPoints = {{ sales_data|safe }};
+    document.addEventListener("DOMContentLoaded", function () {
+      const canvas = document.getElementById("salesChart");
+      if (!canvas || typeof Chart === "undefined") return;
 
-    const ctx = document.getElementById('salesChart').getContext('2d');
-    new Chart(ctx, {
-      type: 'line',
-      data: {
-        labels,
-        datasets: [{
-          label: 'Orders',
-          data: dataPoints,
-          tension: 0.3,
-          fill: false
-        }]
-      },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,   // <-- respect CSS heights
-        plugins: {
-          legend: { display: true },
-          tooltip: { mode: 'index', intersect: false }
+      const labels = {{ sales_labels|safe }};
+      const dataPoints = {{ sales_data|safe }};
+
+      new Chart(canvas, {
+        type: "line",
+        data: {
+          labels: labels,
+          datasets: [{
+            label: "Orders",
+            data: dataPoints,
+            borderColor: "#21834f",
+            backgroundColor: "rgba(33,131,79,.10)",
+            borderWidth: 2.5,
+            pointRadius: 3,
+            pointHoverRadius: 5,
+            pointBackgroundColor: "#21834f",
+            tension: .35,
+            fill: true
+          }]
         },
-        scales: {
-          x: { title: { display: false } },
-          y: { beginAtZero: true, ticks: { precision: 0 } }
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: "index", intersect: false },
+          plugins: {
+            legend: { display: false },
+            tooltip: { displayColors: false }
+          },
+          scales: {
+            x: {
+              grid: { display: false },
+              ticks: { color: "#87928b", maxRotation: 0, autoSkip: true }
+            },
+            y: {
+              beginAtZero: true,
+              ticks: { precision: 0, color: "#87928b" },
+              grid: { color: "#eef1ee" }
+            }
+          }
         }
-      }
+      });
     });
   </script>
 
