@@ -1,9 +1,10 @@
-from decimal import Decimal
+from decimal import Decimal, InvalidOperation
 from datetime import timedelta
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required, user_passes_test
-from django.db.models import Sum, F, ExpressionWrapper, DecimalField
+from django.db import transaction
+from django.db.models import Sum, F, Q, ExpressionWrapper, DecimalField
 from django.db.models.functions import Coalesce
 from django.http import HttpResponse
 from django.shortcuts import render, get_object_or_404, redirect
@@ -11,7 +12,7 @@ from django.urls import reverse
 from django.utils.timezone import now, localdate
 from django.http import JsonResponse
 from invoices.models import Invoice
-from credit.models import CreditEntry  # 👈 for credit repayments
+from credit.models import CreditSettlement  # TradeAssist settlement ledger
 import json
 import hashlib
 import urllib.parse
@@ -217,11 +218,31 @@ def invoice_view(request, pk):
         )
 
     today = localdate()
-    is_overdue = (
+
+    # Customer contribution overdue status remains tied to the invoice due date.
+    contribution_is_overdue = (
         invoice.status != "paid"
         and invoice.due_date is not None
         and invoice.due_date < today
     )
+
+    # TradeAssist repayment obligations are read from the settlement ledger.
+    # A settlement becomes overdue after its due date; passing its grace date
+    # is tracked separately for the suspension rule.
+    credit_settlements = (
+        CreditSettlement.objects
+        .filter(invoice=invoice, outstanding_amount__gt=0)
+        .exclude(status=CreditSettlement.STATUS_CANCELLED)
+    )
+    settlement_rows = list(
+        credit_settlements.only(
+            "due_date", "grace_date", "outstanding_amount", "status"
+        )
+    )
+    ta_is_overdue = any(today > row.due_date for row in settlement_rows)
+    ta_past_grace = any(today > row.grace_date for row in settlement_rows)
+
+    is_overdue = contribution_is_overdue or ta_is_overdue
 
     # --------------------------------------------------
     # Trade Assist account snapshot (read-only)
@@ -257,19 +278,11 @@ def invoice_view(request, pk):
     # deposit balance
     deposit_outstanding = max(invoice.amount_due - (invoice.deposit_paid or 0), 0)
 
-    # CREDIT BALANCE
-    from credit.models import CreditEntry
-    from django.db.models import Sum
-
-    credit_repaid = (
-        CreditEntry.objects.filter(
-            invoice=invoice,
-            kind=CreditEntry.REPAYMENT,
-            credit_account__client=client,
-        ).aggregate(total=Sum("amount"))["total"]
+    # TradeAssist outstanding balance is authoritative in CreditSettlement.
+    credit_outstanding = (
+        credit_settlements.aggregate(total=Sum("outstanding_amount"))["total"]
         or Decimal("0.00")
     )
-    credit_outstanding = (invoice.credit_used or Decimal("0.00")) - credit_repaid
 
     return render(
         request,
@@ -280,6 +293,8 @@ def invoice_view(request, pk):
             "client": client,
             "items": items,
             "is_overdue": is_overdue,
+            "ta_is_overdue": ta_is_overdue,
+            "ta_past_grace": ta_past_grace,
             "deposit_outstanding": deposit_outstanding,
             "credit_outstanding": credit_outstanding,
             "credit_account": credit_account,
@@ -379,31 +394,35 @@ def invoice_confirm_payment(request, pk):
             messages.error(request, "Please select a valid payment provider.")
             return redirect("invoice-view", pk=invoice.pk)
 
-        result = invoice.record_payment(
-            amount=amount,
-            reference=reference,
-            note=note,
-        )
+        # Keep the invoice's payment transaction and the corresponding
+        # online-payment record in one database transaction. If either write
+        # fails, both are rolled back.
+        with transaction.atomic():
+            result = invoice.record_payment(
+                amount=amount,
+                reference=reference,
+                note=note,
+            )
 
-        payment_reference = reference
+            payment_reference = reference
 
-        if Payment.objects.filter(reference=payment_reference).exists():
-            payment_reference = f"{reference}-PAY-{uuid.uuid4().hex[:6]}"
+            if Payment.objects.filter(reference=payment_reference).exists():
+                payment_reference = f"{reference}-PAY-{uuid.uuid4().hex[:6]}"
 
-        payment = Payment.objects.create(
-            reference=payment_reference,
-            amount=amount,
-            client=invoice.client,
-            invoice=invoice,
-            created_by=request.user if request.user.is_authenticated else None,
-            provider=provider,
-            status="pending",
-        )
+            payment = Payment.objects.create(
+                reference=payment_reference,
+                amount=amount,
+                client=invoice.client,
+                invoice=invoice,
+                created_by=request.user if request.user.is_authenticated else None,
+                provider=provider,
+                status="pending",
+            )
 
-        Payment.objects.filter(pk=payment.pk).update(
-            status="success",
-            paid_at=now(),
-        )
+            Payment.objects.filter(pk=payment.pk).update(
+                status="success",
+                paid_at=now(),
+            )
 
         print("record_payment() returned:", result)
 

@@ -114,7 +114,10 @@ class Invoice(models.Model):
     )
     settlement_term_snapshot = models.CharField(
         max_length=3, default="0D",
-        help_text="Approved settlement term snapshot: 0D, 1D, 3D or 7D.",
+        help_text=(
+            "Legacy payment-term snapshot retained for compatibility; "
+            "repayment dates follow the fixed Monday-Thursday / Friday-Monday cycles."
+        ),
     )
     settlement_due_date = models.DateField(null=True, blank=True, db_index=True)
     settlement_grace_end_date = models.DateField(null=True, blank=True)
@@ -141,7 +144,10 @@ class Invoice(models.Model):
     segment = models.ForeignKey(
         "UtilizationSegment", on_delete=models.PROTECT, null=True, blank=True,
         related_name="invoices",
-        help_text="Utilization segment this invoice belongs to (Daily / 3-Day / 7-Day).",
+        help_text=(
+            "Legacy utilization segment retained for compatibility; it does not "
+            "determine the invoice settlement date."
+        ),
     )
 
     PAYMENT_TYPES = {"payment", "refund"}
@@ -169,29 +175,48 @@ class Invoice(models.Model):
         if self.end_user and self.order_id and self.order.end_user_id != self.end_user_id:
             raise ValidationError("The invoice end user must match the order end user.")
 
+    @staticmethod
+    def settlement_cycle_due_date(utilisation_date: date) -> date:
+        """
+        Return the fixed TradeAssist settlement date for a credit utilisation
+        date.
+
+        Monday-Thursday utilisation is due on that same week's Thursday.
+        Friday-Sunday utilisation is due on the following Monday.
+
+        Legacy payment-term values (0D, 1D, 3D and 7D) do not affect this date.
+        """
+        weekday = utilisation_date.weekday()  # Monday=0 ... Sunday=6
+
+        if weekday <= 3:
+            return utilisation_date + timedelta(days=3 - weekday)
+
+        return utilisation_date + timedelta(days=7 - weekday)
+
     def sync_settlement_dates(self):
         """
-        Keep the TA settlement deadline aligned with the date the customer's
-        required contribution was fully paid.
+        Backfill missing TA settlement dates without rewriting financial history.
 
-        Existing commercial terms are preserved: this uses the invoice's
-        stored settlement_term_snapshot and does not read the customer's
-        current CreditAccount settings.
+        The utilisation/activation date is represented by paid_date in this
+        invoice workflow: the required customer contribution is received and
+        the TA allocation is activated as part of the same payment process.
+
+        Existing due and grace dates are deliberately preserved. This method
+        only fills dates that are missing.
         """
         if not self.paid_date or self.credit_used <= 0:
             return False
 
-        days = self._term_days(self.settlement_term_snapshot)
-        due_date = self.paid_date + timedelta(days=max(days - 1, 0))
-        grace_end_date = due_date + timedelta(days=1)
-
         changed = False
-        if self.settlement_due_date != due_date:
+
+        due_date = self.settlement_due_date
+        if due_date is None:
+            due_date = self.settlement_cycle_due_date(self.paid_date)
             self.settlement_due_date = due_date
             changed = True
 
-        if self.settlement_grace_end_date != grace_end_date:
-            self.settlement_grace_end_date = grace_end_date
+        if self.settlement_grace_end_date is None:
+            self.settlement_grace_end_date = due_date + timedelta(days=1)
             changed = True
 
         return changed
@@ -524,11 +549,9 @@ class Invoice(models.Model):
                     payment_day = localdate(when) if when else localdate()
                     self.paid_date = payment_day
 
-                    days = self._term_days(self.settlement_term_snapshot)
-
                     if self.credit_used > 0:
-                        self.settlement_due_date = (
-                            payment_day + timedelta(days=max(days - 1, 0))
+                        self.settlement_due_date = self.settlement_cycle_due_date(
+                            payment_day
                         )
                         self.settlement_grace_end_date = (
                             self.settlement_due_date + timedelta(days=1)
@@ -1649,11 +1672,14 @@ def calculate_monthly_commissions(
 
 class UtilizationSegment(models.Model):
     """
-    Defines utilization cycle types (Daily, 3 Day, 7 Day, 14 Day etc.)
+    Legacy utilization segment labels retained for compatibility.
+
+    These records do not determine TradeAssist repayment dates. Repayment dates
+    are calculated using the fixed Monday-Thursday / Friday-Monday cycles.
     """
 
     name = models.CharField(max_length=50)  # e.g. Daily, 3 Days
-    cycle_days = models.IntegerField()      # 1, 3, 7, 14
+    cycle_days = models.IntegerField()      # Legacy segment metadata; not a due-date rule.
     is_active = models.BooleanField(default=True)
 
     class Meta:

@@ -168,13 +168,24 @@ def credit_list(request):
     )
 
     settlement_status_display = {
-        "UPCOMING": ("Outstanding", "settlement-upcoming"),
+        "OVERDUE": ("Overdue", "settlement-overdue"),
+        "GRACE_PERIOD": ("Grace period", "settlement-grace-period"),
         "DUE_TODAY": ("Due today", "settlement-due-today"),
         "PARTIAL": ("Partially settled", "settlement-partial"),
-        "OVERDUE": ("Overdue", "settlement-overdue"),
+        "UPCOMING": ("Outstanding", "settlement-upcoming"),
         "SETTLED": ("Settled", "settlement-settled"),
         "CANCELLED": ("Cancelled", "settlement-cancelled"),
     }
+    settlement_status_priority = {
+        "OVERDUE": 0,
+        "GRACE_PERIOD": 1,
+        "DUE_TODAY": 2,
+        "PARTIAL": 3,
+        "UPCOMING": 4,
+        "SETTLED": 5,
+        "CANCELLED": 6,
+    }
+    selected_status_priority = {}
 
     for settlement in page_settlements:
         outstanding = settlement.outstanding_amount or zero
@@ -184,8 +195,10 @@ def credit_list(request):
             display_key = "CANCELLED"
         elif outstanding <= zero:
             display_key = "SETTLED"
-        elif settlement.due_date and settlement.due_date < today:
+        elif settlement.grace_date and today > settlement.grace_date:
             display_key = "OVERDUE"
+        elif settlement.due_date and today > settlement.due_date:
+            display_key = "GRACE_PERIOD"
         elif settlement.due_date == today:
             display_key = "DUE_TODAY"
         elif repaid > zero:
@@ -197,10 +210,16 @@ def credit_list(request):
         settlement.display_status = label
         settlement.display_status_class = css_class
 
-        # Query is newest-first, so the first record for each account
-        # is the only settlement status shown on the facilities list.
-        if settlement.credit_account_id not in latest_settlement_by_account:
-            latest_settlement_by_account[settlement.credit_account_id] = settlement
+        # Show the most urgent settlement for each account, rather than
+        # allowing a newer, settled utilisation to hide an older open one.
+        priority = settlement_status_priority[display_key]
+        account_id = settlement.credit_account_id
+        if (
+            account_id not in selected_status_priority
+            or priority < selected_status_priority[account_id]
+        ):
+            latest_settlement_by_account[account_id] = settlement
+            selected_status_priority[account_id] = priority
 
     for account in page_accounts:
         account.latest_client_settlement = latest_settlement_by_account.get(account.pk)
@@ -785,9 +804,6 @@ def send_email_credit_status_changed(
 @login_required
 @staff_required
 def credit_client_view(request, client_id):
-    from decimal import Decimal
-    from django.db.models import Sum, Q, Value, DecimalField
-    from django.db.models.functions import Coalesce
 
     # ------------------------------------------------------------------
     # Client & Credit Account
@@ -847,71 +863,95 @@ def credit_client_view(request, client_id):
     # ------------------------------------------------------------------
     # Open Credit Exposure Per Invoice (RISK)
     # ------------------------------------------------------------------
-    exposure_raw = (
-        CreditEntry.objects
+    # CreditSettlement is the source of truth for TradeAssist obligations.
+    # There can be more than one utilisation/settlement linked to an invoice,
+    # so aggregate the settlement records by invoice for this display.
+    settlement_today = localdate()
+    invoice_exposure = {}
+
+    invoice_settlements = (
+        CreditSettlement.objects
         .filter(
             credit_account=account,
             invoice__isnull=False,
         )
-        .values(
-            "invoice_id",
-            "invoice__invoice_date",
-            "invoice__due_date",
-            "invoice__status",
-            "invoice__settlement_due_date",
-            "invoice__settlement_status",
-            "invoice__order_id",
-        )
-        .annotate(
-            credit_used=Coalesce(
-                Sum("amount", filter=Q(kind=CreditEntry.USAGE)),
-                Value(Decimal("0.00")),
-                output_field=DecimalField(max_digits=12, decimal_places=2),
-            ),
-            credit_repaid=Coalesce(
-                Sum("amount", filter=Q(kind=CreditEntry.REPAYMENT)),
-                Value(Decimal("0.00")),
-                output_field=DecimalField(max_digits=12, decimal_places=2),
-            ),
-        )
+        .exclude(status=CreditSettlement.STATUS_CANCELLED)
+        .select_related("invoice", "usage_entry")
+        .order_by("invoice_id", "due_date", "grace_date", "id")
     )
 
+    for settlement in invoice_settlements:
+        invoice = settlement.invoice
+        invoice_id = settlement.invoice_id
+        row = invoice_exposure.setdefault(invoice_id, {
+            "invoice": invoice,
+            "credit_used": Decimal("0.00"),
+            "credit_repaid": Decimal("0.00"),
+            "outstanding": Decimal("0.00"),
+            "open_settlements": [],
+        })
+
+        row["credit_used"] += settlement.original_amount or Decimal("0.00")
+        row["credit_repaid"] += settlement.repaid_amount or Decimal("0.00")
+        row["outstanding"] += settlement.outstanding_amount or Decimal("0.00")
+
+        if (settlement.outstanding_amount or Decimal("0.00")) > Decimal("0.00"):
+            row["open_settlements"].append(settlement)
+
     open_invoices = []
-    settlement_today = localdate()
 
-    for row in exposure_raw:
-        credit_used_for_invoice = row["credit_used"] or Decimal("0.00")
-        credit_repaid_for_invoice = row["credit_repaid"] or Decimal("0.00")
-        outstanding = credit_used_for_invoice - credit_repaid_for_invoice
-
-        if outstanding <= Decimal("0.00"):
+    for invoice_id, row in invoice_exposure.items():
+        outstanding = r2(row["outstanding"])
+        if outstanding <= Decimal("0.00") or not row["open_settlements"]:
             continue
 
-        settlement_due_date = row["invoice__settlement_due_date"]
-        if isinstance(settlement_due_date, datetime):
-            settlement_due_date = settlement_due_date.date()
+        invoice = row["invoice"]
+        open_rows = row["open_settlements"]
+        earliest_settlement = min(
+            open_rows,
+            key=lambda item: (item.due_date or date.max, item.grace_date or date.max, item.pk),
+        )
 
-        # Calculate this at request time so the status changes automatically
-        # as the settlement due date passes, without a scheduled DB update.
-        if settlement_due_date and settlement_due_date < settlement_today:
+        # Any open utilisation past its grace date makes the invoice exposure
+        # overdue. A passed due date within grace remains in its grace period.
+        if any(
+            item.grace_date and settlement_today > item.grace_date
+            for item in open_rows
+        ):
             dynamic_settlement_status = "overdue"
-        elif credit_repaid_for_invoice > Decimal("0.00"):
+        elif any(
+            item.due_date and settlement_today > item.due_date
+            for item in open_rows
+        ):
+            dynamic_settlement_status = "grace_period"
+        elif any(item.due_date == settlement_today for item in open_rows):
+            dynamic_settlement_status = "due_today"
+        elif any(
+            (item.repaid_amount or Decimal("0.00")) > Decimal("0.00")
+            for item in open_rows
+        ):
             dynamic_settlement_status = "partial"
         else:
             dynamic_settlement_status = "outstanding"
 
         open_invoices.append({
-            "invoice_id": row["invoice_id"],
-            "invoice_date": row["invoice__invoice_date"],
-            "due_date": row["invoice__due_date"],
-            "status": row["invoice__status"],
-            "settlement_due_date": settlement_due_date,
+            "invoice_id": invoice_id,
+            "invoice_date": invoice.invoice_date,
+            "due_date": invoice.due_date,
+            "status": invoice.status,
+            "settlement_due_date": earliest_settlement.due_date,
+            "settlement_grace_date": earliest_settlement.grace_date,
             "settlement_status": dynamic_settlement_status,
-            "credit_used": credit_used_for_invoice,
-            "credit_repaid": credit_repaid_for_invoice,
+            "credit_used": r2(row["credit_used"]),
+            "credit_repaid": r2(row["credit_repaid"]),
             "outstanding": outstanding,
-            "order_id": row["invoice__order_id"],
+            "order_id": invoice.order_id,
         })
+
+    open_invoices.sort(
+        key=lambda item: item["invoice_date"] or date.min,
+        reverse=True,
+    )
 
     open_credit_total = credit_used
 
@@ -987,8 +1027,8 @@ def credit_send_sms(request, client_id):
     """
     Send a TradeAssist payment reminder and record it in CommunicationLog.
 
-    Amounts are calculated from the same CreditEntry-per-invoice exposure
-    shown in the Outstanding invoice settlements table.
+    Amounts and settlement dates are calculated from CreditSettlement records,
+    the source of truth for TradeAssist repayment obligations.
     """
     client = get_object_or_404(Client, pk=client_id)
 
@@ -1022,46 +1062,30 @@ def credit_send_sms(request, client_id):
     due_today_amount = Decimal("0.00")
     overdue_amount = Decimal("0.00")
 
-    # Match the Outstanding invoice settlements table exactly:
-    # CreditEntry usage less repayments, grouped by invoice.
-    exposure_rows = (
-        CreditEntry.objects
+    # Settlement records are authoritative for the amount and dates owed.
+    # Include every account utilisation, including records without an invoice.
+    reminder_settlements = (
+        CreditSettlement.objects
         .filter(
             credit_account__client=client,
-            invoice__isnull=False,
+            outstanding_amount__gt=0,
         )
-        .values("invoice_id", "invoice__settlement_due_date")
-        .annotate(
-            credit_used=Coalesce(
-                Sum("amount", filter=Q(kind=CreditEntry.USAGE)),
-                Value(Decimal("0.00")),
-                output_field=DecimalField(max_digits=12, decimal_places=2),
-            ),
-            credit_repaid=Coalesce(
-                Sum("amount", filter=Q(kind=CreditEntry.REPAYMENT)),
-                Value(Decimal("0.00")),
-                output_field=DecimalField(max_digits=12, decimal_places=2),
-            ),
-        )
+        .exclude(status=CreditSettlement.STATUS_CANCELLED)
+        .only("outstanding_amount", "due_date", "grace_date", "status")
     )
 
-    for row in exposure_rows:
-        outstanding = r2(
-            (row["credit_used"] or Decimal("0.00"))
-            - (row["credit_repaid"] or Decimal("0.00"))
-        )
+    for settlement in reminder_settlements:
+        outstanding = r2(settlement.outstanding_amount or Decimal("0.00"))
         if outstanding <= Decimal("0.00"):
             continue
 
-        due_date = row["invoice__settlement_due_date"]
-        if isinstance(due_date, datetime):
-            due_date = due_date.date()
-
-        if due_date == tomorrow:
+        if settlement.due_date == tomorrow:
             due_tomorrow_amount += outstanding
-        elif due_date == today:
+        elif settlement.due_date == today:
             due_today_amount += outstanding
-        elif due_date and due_date < today:
+
+        # Overdue means the one-day grace date has also passed.
+        if settlement.grace_date and today > settlement.grace_date:
             overdue_amount += outstanding
 
     due_tomorrow_amount = r2(due_tomorrow_amount)
@@ -1164,12 +1188,12 @@ def credit_send_sms(request, client_id):
 # ============================================================
 
 def _statement_period(period, start_raw="", end_raw=""):
-    """Resolve statement dates using the twice-weekly Thu/Sun cycle."""
+    """Resolve statement dates using the Monday–Thursday and Friday–Sunday windows."""
     today = localdate()
     period = (period or "current").strip().lower()
 
     if period == "current":
-        # Monday–Thursday is the Thursday cycle; Friday–Sunday is the Sunday cycle.
+        # Monday–Thursday utilisations settle Thursday; Friday–Sunday utilisations settle Monday.
         cycle_start = today - timedelta(days=today.weekday())
         if today.weekday() >= 4:  # Friday, Saturday or Sunday
             cycle_start = today - timedelta(days=today.weekday() - 4)
@@ -1292,6 +1316,7 @@ def _statement_context(client, account, start_date, end_date, period_label):
     # the historical date on which buying power was used.
     today = localdate()
     overdue_count = 0
+    grace_period_count = 0
     upcoming_count = 0
     partially_settled_count = 0
     settled_count = 0
@@ -1310,9 +1335,12 @@ def _statement_context(client, account, start_date, end_date, period_label):
         elif outstanding <= zero:
             display_status = "Settled"
             settled_count += 1
-        elif settlement.grace_date and settlement.grace_date < today:
+        elif settlement.grace_date and today > settlement.grace_date:
             display_status = "Overdue"
             overdue_count += 1
+        elif settlement.due_date and today > settlement.due_date:
+            display_status = "Grace period"
+            grace_period_count += 1
         elif repaid > zero:
             display_status = "Partially settled"
             partially_settled_count += 1
@@ -1379,7 +1407,7 @@ def _statement_context(client, account, start_date, end_date, period_label):
         if settlement_status == "CANCELLED" or settlement_outstanding <= zero:
             continue
 
-        if settlement.grace_date and settlement.grace_date < today:
+        if settlement.grace_date and today > settlement.grace_date:
             settlement_account_status = "Overdue"
             account_overdue_total += settlement_outstanding
         elif settlement.due_date and settlement.due_date >= today:
@@ -1391,10 +1419,8 @@ def _statement_context(client, account, start_date, end_date, period_label):
             settlement_account_status = "Due date not set"
             account_no_due_date_total += settlement_outstanding
         else:
-            # Due date has passed, but grace date has not.
-            settlement_account_status = (
-                "Partially settled" if settlement_repaid > zero else "Due"
-            )
+            # Due date has passed, but the one-day grace period is still active.
+            settlement_account_status = "Grace period"
             account_upcoming_total += settlement_outstanding
 
         settlement.account_display_status = settlement_account_status
@@ -1473,6 +1499,7 @@ def _statement_context(client, account, start_date, end_date, period_label):
         "current_available": current_available,
         "utilisation_pct": utilisation_pct,
         "overdue_count": overdue_count,
+        "grace_period_count": grace_period_count,
         "upcoming_count": upcoming_count,
         "partially_settled_count": partially_settled_count,
         "settled_count": settled_count,
@@ -1591,6 +1618,7 @@ def _build_statement_pdf(context):
             f'<b>Settlement position in this period:</b> '
             f'{context["settled_count"]} settled · '
             f'{context["partially_settled_count"]} partially settled · '
+            f'{context["grace_period_count"]} in grace period · '
             f'{context["overdue_count"]} overdue · '
             f'{context["upcoming_count"]} upcoming · '
             f'{context["cancelled_count"]} cancelled',

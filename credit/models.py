@@ -37,10 +37,30 @@ def monday_of(d: date) -> date:
     return d - timedelta(days=d.weekday())
 
 
-def settlement_due_date(start_date: date, payment_term: str) -> date:
-    """Calculate a fixed invoice due date; invoice date is Day 1."""
-    days = {"0D": 1, "1D": 1, "3D": 3, "7D": 7}.get(payment_term, 1)
-    return start_date + timedelta(days=days - 1)
+def settlement_due_date(start_date: date, payment_term: str | None = None) -> date:
+    """
+    Calculate the TradeAssist settlement date using the two fixed weekly cycles.
+
+    Midweek cycle:
+        Credit utilised Monday through Thursday is due on that Thursday.
+
+    Weekend cycle:
+        Credit utilised Friday through Sunday is due on the following Monday.
+
+    payment_term is retained as an optional argument for compatibility with
+    existing callers, but it is intentionally ignored. The legacy 0D, 1D,
+    3D and 7D account terms do not determine repayment dates.
+    """
+    weekday = start_date.weekday()  # Monday=0 ... Sunday=6
+
+    if weekday <= 3:
+        # Monday to Thursday: settle on the same week's Thursday.
+        days_until_due = 3 - weekday
+    else:
+        # Friday to Sunday: settle on the following Monday.
+        days_until_due = 7 - weekday
+
+    return start_date + timedelta(days=days_until_due)
 
 def update_funder_week_summary(entry):
     """

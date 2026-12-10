@@ -6124,6 +6124,7 @@ def invoices(request):
     )
 
 
+
 @login_required
 def view_invoice(request, pk):
     """
@@ -6218,6 +6219,7 @@ def view_invoice(request, pk):
     for item in items:
         unit_excl = item.unit_price_excl or Decimal("0.00")
         discount_per_unit = item.discount_excl or Decimal("0.00")
+
         item.net_unit_excl = max(
             Decimal("0.00"),
             unit_excl - discount_per_unit,
@@ -6229,11 +6231,36 @@ def view_invoice(request, pk):
 
     today = localdate()
 
-    is_overdue = (
-        invoice.status != "paid"
-        and invoice.due_date is not None
-        and invoice.due_date < today
+    # Check whether this invoice has TradeAssist settlements.
+    # Settlement records are authoritative for the
+    # TradeAssist-funded portion of the invoice.
+    trade_assist_settlements = (
+        invoice.credit_settlements
+        .exclude(status="CANCELLED")
     )
+
+    outstanding_trade_assist_settlements = (
+        trade_assist_settlements
+        .filter(outstanding_amount__gt=0)
+    )
+
+    trade_assist_overdue = (
+        invoice.status != "paid"
+        and outstanding_trade_assist_settlements
+        .filter(due_date__lt=today)
+        .exists()
+    )
+
+    # Preserve the existing due-date logic for ordinary
+    # invoice balances where no TradeAssist settlement exists.
+    if trade_assist_settlements.exists():
+        is_overdue = trade_assist_overdue
+    else:
+        is_overdue = (
+            invoice.status != "paid"
+            and invoice.due_date is not None
+            and invoice.due_date < today
+        )
 
     # -------------------------------------------------
     # CUSTOMER CONTRIBUTION OUTSTANDING
@@ -6277,8 +6304,6 @@ def view_invoice(request, pk):
             "rep_only": rep_only,
         },
     )
-
-
 
 
 
@@ -6398,6 +6423,8 @@ def invoice_confirm_payment(request, pk):
         f"Payment of R{amount:.2f} recorded successfully."
     )
     return redirect("sales:view-invoice", pk=invoice.pk)
+
+
 @login_required
 def invoice_download(request, pk):
     """Render the invoice PDF template for download/printing."""
