@@ -946,103 +946,24 @@
         width: 100%;
       }
 
-      /* Convert the wide invoice table into compact, readable item cards. */
+      /* Match the order detail table: retain a standard table and allow horizontal scrolling. */
       .invoice-items-table {
-        min-width: 0;
+        min-width: 1180px;
         width: 100%;
-        border: 0;
-      }
-
-      .invoice-items-table thead { display: none; }
-      .invoice-items-table,
-      .invoice-items-table tbody,
-      .invoice-items-table tbody tr,
-      .invoice-items-table tbody td,
-      .invoice-items-table tfoot,
-      .invoice-items-table tfoot tr,
-      .invoice-items-table tfoot th {
-        display: block;
-        width: 100%;
-      }
-
-      .invoice-items-table tbody {
-        padding: .65rem;
-      }
-
-      .invoice-items-table tbody tr {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 0 12px;
-        margin-bottom: .8rem;
-        padding: .65rem;
         border: 1px solid #dee2e6;
-        border-radius: .65rem;
-        background: #fff;
-        box-shadow: 0 1px 3px rgba(0,0,0,.05);
       }
 
-      .invoice-items-table tbody td {
-        display: flex;
-        flex-direction: column;
-        justify-content: flex-start;
-        min-width: 0;
-        padding: .45rem .15rem;
-        border: 0;
-        border-bottom: 1px solid #f0f1f2;
-        text-align: left !important;
-        overflow-wrap: anywhere;
-        font-size: .86rem;
-      }
-
-      .invoice-items-table tbody td::before {
-        content: attr(data-label);
-        display: block;
-        margin-bottom: .15rem;
-        color: #6c757d;
-        font-size: .68rem;
-        font-weight: 600;
-        text-transform: uppercase;
-        letter-spacing: .025em;
-      }
-
-      .invoice-items-table tbody td.invoice-product-cell {
-        grid-column: 1 / -1;
-        font-weight: 700;
-        font-size: .98rem;
-        color: #212529;
-        border-bottom: 1px solid #dee2e6;
-      }
-
-      .invoice-items-table tbody td.invoice-line-total {
-        background: #f0f7f3;
-        border-radius: .35rem;
-        padding: .5rem;
-        color: #0b5c39;
-        font-weight: 700;
-      }
-
-      .invoice-items-table tbody td.invoice-line-total::before {
-        color: #0b5c39;
-      }
-
-      .invoice-items-table tfoot {
-        padding: 0 .65rem .65rem;
-      }
-
-      .invoice-items-table tfoot tr {
-        padding: .7rem;
-        border: 1px solid #dee2e6;
-        border-radius: .65rem;
-        background: #f8f9fa;
-      }
-
-      .invoice-items-table tfoot th {
-        padding: .35rem .1rem;
-        border: 0;
-        text-align: left !important;
-        white-space: normal;
-        font-size: .85rem;
-      }
+      .invoice-items-table thead { display: table-header-group; }
+      .invoice-items-table tbody { display: table-row-group; padding: 0; }
+      .invoice-items-table tbody tr { display: table-row; margin: 0; padding: 0; border: 0; border-radius: 0; box-shadow: none; }
+      .invoice-items-table tbody td { display: table-cell; padding: 11px 8px; border: 1px solid #dee2e6; text-align: inherit !important; font-size: 13px; }
+      .invoice-items-table tbody td::before { display: none; }
+      .invoice-items-table tbody td.invoice-product-cell { display: table-cell; grid-column: auto; font-weight: inherit; font-size: 13px; color: inherit; border-bottom: 1px solid #dee2e6; }
+      .invoice-items-table tbody td.invoice-line-total { background: transparent; border-radius: 0; padding: 11px 8px; color: inherit; font-weight: inherit; }
+      .invoice-items-table tbody td.invoice-line-total::before { display: none; }
+      .invoice-items-table tfoot { display: table-footer-group; padding: 0; }
+      .invoice-items-table tfoot tr { display: table-row; padding: 0; border: 0; border-radius: 0; background: transparent; }
+      .invoice-items-table tfoot th { display: table-cell; width: auto; padding: 10px 8px; border: 1px solid #dee2e6; text-align: right !important; white-space: nowrap; font-size: 13px; }
 
       .modal-dialog {
         margin: .5rem;
@@ -1072,6 +993,65 @@
       .invoice-items-table tbody td { font-size: .8rem; }
     }
   
+
+    /* =========================================================
+       INVOICE ITEMS TABLE — MATCH ORDER DETAIL TABLE
+       Keep all 12 columns at readable widths and scroll horizontally.
+       ========================================================= */
+    .table-responsive:has(> .invoice-items-table) {
+      display: block;
+      width: 100%;
+      max-width: 100%;
+      overflow-x: auto !important;
+      overflow-y: hidden;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .invoice-items-table {
+      width: 1450px !important;
+      min-width: 1450px !important;
+      max-width: none !important;
+      table-layout: fixed;
+      margin-bottom: 0;
+      border-collapse: collapse;
+    }
+
+    .invoice-items-table thead th {
+      white-space: nowrap !important;
+      vertical-align: bottom;
+      padding: 12px 9px;
+      font-size: 13px !important;
+    }
+
+    .invoice-items-table tbody td {
+      white-space: nowrap;
+      vertical-align: middle;
+      padding: 11px 9px;
+      font-size: 13px !important;
+    }
+
+    .invoice-items-table .invoice-product-cell {
+      white-space: normal;
+      min-width: 0;
+      overflow-wrap: break-word;
+    }
+
+    .invoice-items-table tfoot th {
+      white-space: nowrap;
+      padding: 11px 9px;
+      font-size: 13px !important;
+    }
+
+    @media (max-width: 767.98px) {
+      .table-responsive:has(> .invoice-items-table) {
+        overflow-x: auto !important;
+      }
+      .invoice-items-table {
+        width: 1450px !important;
+        min-width: 1450px !important;
+      }
+    }
+
 </style>
 </head>
 <body>
@@ -2098,41 +2078,43 @@
         {% if items %}
           <div class="table-responsive">
             <table class="table table-striped table-bordered mb-0 invoice-items-table">
-              <thead>
+              <thead class="table-light">
                 <tr>
-                  <th style="width: 12%">Category</th>
-                  <th style="width: 10%">SKU</th>
-                  <th>Product</th>
-                  <th style="width: 10%" class="text-end">Qty</th>
-                  <th style="width: 12%" class="text-end">Unit Excl</th>
-                  <th style="width: 9%" class="text-end">Disc Excl</th>
-                  <th style="width: 10%" class="text-end">Net Unit Excl</th>
-                  <th style="width: 7%" class="text-end">VAT %</th>
-                  <th style="width: 12%" class="text-end">Line Excl</th>
-                  <th style="width: 12%" class="text-end">Line VAT</th>
-                  <th style="width: 12%" class="text-end">Line Inc</th>
+                  <th style="width:9%; font-size:13px;">SKU</th>
+                  <th style="width:22%; font-size:13px;">Product</th>
+                  <th style="width:13%; font-size:13px;">Category</th>
+                  <th style="width:7%; font-size:13px;" class="text-end">Qty</th>
+                  <th style="width:10%; font-size:13px;" class="text-end">Unit excl</th>
+                  <th style="width:8%; font-size:13px;" class="text-end">Disc %</th>
+                  <th style="width:9%; font-size:13px;" class="text-end">Disc Amt</th>
+                  <th style="width:9%; font-size:13px;" class="text-end">Net Unit excl</th>
+                  <th style="width:7%; font-size:13px;" class="text-end">VAT %</th>
+                  <th style="width:9%; font-size:13px;" class="text-end">Line excl</th>
+                  <th style="width:8%; font-size:13px;" class="text-end">VAT</th>
+                  <th style="width:9%; font-size:13px;" class="text-end">Line inc</th>
                 </tr>
               </thead>
               <tbody>
                 {% for it in items %}
                   <tr>
-                    <td data-label="Category">{{ it.category.name }}</td>
-                    <td data-label="SKU">{{ it.sku }}</td>
-                    <td data-label="Product" class="invoice-product-cell">{{ it.product_name }}</td>
-                    <td data-label="Quantity" class="text-end">{{ it.quantity|floatformat:2 }}</td>
-                    <td data-label="Unit Excl" class="text-end">R{{ it.unit_price_excl|floatformat:2 }}</td>
-                    <td data-label="Discount Excl" class="text-end">R{{ it.discount_excl|floatformat:2 }}</td>
-                    <td data-label="Net Unit Excl" class="text-end">R{{ it.net_unit_excl|floatformat:2 }}</td>
-                    <td data-label="VAT" class="text-end">{{ it.vat_percent|floatformat:2 }}%</td>
-                    <td data-label="Line Excl" class="text-end">R{{ it.line_total_excl|floatformat:2 }}</td>
-                    <td data-label="Line VAT" class="text-end">R{{ it.line_vat_amount|floatformat:2 }}</td>
-                    <td data-label="Line Total Inc" class="text-end invoice-line-total"><strong>R{{ it.display_line_total_inc|floatformat:2 }}</strong></td>
+                    <td style="font-size:13px;">{{ it.sku }}</td>
+                    <td style="font-size:13px;" class="invoice-product-cell">{{ it.product_name }}</td>
+                    <td style="font-size:13px;">{{ it.category.name }}</td>
+                    <td style="font-size:13px;" class="text-end">{{ it.quantity|floatformat:2 }}</td>
+                    <td style="font-size:13px;" class="text-end">R{{ it.unit_price_excl|floatformat:2 }}</td>
+                    <td style="font-size:13px;" class="text-end">—</td>
+                    <td style="font-size:13px;" class="text-end">R{{ it.discount_excl|floatformat:2 }}</td>
+                    <td style="font-size:13px;" class="text-end">R{{ it.net_unit_excl|floatformat:2 }}</td>
+                    <td style="font-size:13px;" class="text-end">{{ it.vat_percent|floatformat:2 }}%</td>
+                    <td style="font-size:13px;" class="text-end">R{{ it.line_total_excl|floatformat:2 }}</td>
+                    <td style="font-size:13px;" class="text-end">R{{ it.line_vat_amount|floatformat:2 }}</td>
+                    <td style="font-size:13px;" class="text-end invoice-line-total"><strong>R{{ it.display_line_total_inc|floatformat:2 }}</strong></td>
                   </tr>
                 {% endfor %}
               </tbody>
               <tfoot>
                 <tr>
-                  <th colspan="8" class="text-end">Order Subtotal (Excl):</th>
+                  <th colspan="9" class="text-end">Order Subtotal (Excl):</th>
                   <th class="text-end">R{{ order.subtotal_excl|floatformat:2 }}</th>
                   <th class="text-end">VAT: R{{ order.vat_total|floatformat:2 }}</th>
                   <th class="text-end">Grand Total (Inc): R{{ order.grand_total_inc|floatformat:2 }}</th>

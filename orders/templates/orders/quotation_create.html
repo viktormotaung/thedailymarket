@@ -2285,106 +2285,65 @@
         }
 
         function calculateTotals() {
+            let itemsExcl = 0;
+            let itemsVat = 0;
 
-          let itemsExcl = 0;
-          let itemsVat = 0;
-          let itemsIncl = 0;
+            tbody.querySelectorAll("tr").forEach(tr => {
+                if (tr.querySelector('[name$="-DELETE"]')?.checked) return;
+                const qty = Math.max(0, parseFloat(tr.querySelector('[name$="-quantity"]')?.value || "0"));
+                const unit = Math.max(0, parseFloat(tr.querySelector('[name$="-unit_price_excl"]')?.value || "0"));
+                const discount = Math.max(0, parseFloat(tr.querySelector('[name$="-discount_excl"]')?.value || "0"));
+                const vatPct = Math.max(0, parseFloat(tr.querySelector('[name$="-vat_percent"]')?.value || "0"));
+                const lineExcl = Math.max(0, unit - discount) * qty;
+                itemsExcl += lineExcl;
+                itemsVat += lineExcl * (vatPct / 100);
+            });
 
-          tbody.querySelectorAll("tr").forEach(tr => {
+            const discountTotal = Math.max(0, parseFloat(document.querySelector('[name="discount_total_excl"]')?.value || "0"));
+            const deliveryFee = Math.max(0, parseFloat(document.querySelector('[name="delivery_fee_excl"]')?.value || "0"));
+            const deliveryVatPct = Math.max(0, parseFloat(document.querySelector('[name="delivery_fee_vat_percent"]')?.value || "0"));
+            const finalExcl = Math.max(0, itemsExcl - discountTotal) + deliveryFee;
+            const finalVat = itemsVat + deliveryFee * (deliveryVatPct / 100);
+            const finalInc = finalExcl + finalVat;
 
-              const qty = parseFloat(
-                  tr.querySelector('[name$="-quantity"]')?.value || "0"
-              );
+            document.getElementById("total-excl").textContent = "R" + money(finalExcl);
+            document.getElementById("total-vat").textContent = "R" + money(finalVat);
+            document.getElementById("total-inc").textContent = "R" + money(finalInc);
+            updateTradeAssist(finalInc);
+        }
 
-              const unitExcl = parseFloat(
-                  tr.querySelector('[name$="-unit_price_excl"]')?.value || "0"
-              );
+        function calculateRow(tr, source = "hydrate") {
+            const qty = Math.max(0, parseFloat(tr.querySelector('[name$="-quantity"]')?.value || "0"));
+            const unit = Math.max(0, parseFloat(tr.querySelector('[name$="-unit_price_excl"]')?.value || "0"));
+            const vatPct = Math.max(0, parseFloat(tr.querySelector('[name$="-vat_percent"]')?.value || "0"));
+            const randField = tr.querySelector(".discount-rand-field");
+            const percentField = tr.querySelector(".discount-percent-field");
+            const storedDiscount = tr.querySelector('[name$="-discount_excl"]');
+            let discount = Math.max(0, parseFloat(storedDiscount?.value || "0"));
 
-              const discountExcl = parseFloat(
-                  tr.querySelector('[name$="-discount_excl"]')?.value || "0"
-              );
-              const vatPct = parseFloat(
-                  tr.querySelector('[name$="-vat_percent"]')?.value || "0"
-              );
-                            const netExcl = Math.max(0, unitExcl - discountExcl) * qty;
-              const vatAmount = netExcl * vatPct / 100;
-              itemsExcl += netExcl;
-              itemsVat += vatAmount;
-              itemsIncl += netExcl + vatAmount;
+            if (source === "rand") {
+                discount = Math.min(unit, Math.max(0, parseFloat(randField?.value || "0")));
+                if (percentField) percentField.value = unit ? money(discount / unit * 100) : "0.00";
+            } else if (source === "percent") {
+                const pct = Math.min(100, Math.max(0, parseFloat(percentField?.value || "0")));
+                discount = unit * pct / 100;
+                if (randField) randField.value = money(discount);
+            } else {
+                discount = Math.min(unit, discount);
+                if (randField) randField.value = money(discount);
+                if (percentField) percentField.value = unit ? money(discount / unit * 100) : "0.00";
+            }
 
-          });
-
-          const discountTotal =
-              parseFloat(document.querySelector('[name="discount_total_excl"]')?.value || "0");
-
-          const deliveryFee =
-              parseFloat(document.querySelector('[name="delivery_fee_excl"]')?.value || "0");
-
-          const deliveryVatPct =
-              parseFloat(document.querySelector('[name="delivery_fee_vat_percent"]')?.value || "0");
-
-          const deliveryVat =
-              deliveryFee * (deliveryVatPct / 100);
-
-          const finalExcl =
-              Math.max(0, itemsExcl - discountTotal) + deliveryFee;
-
-          const finalVat =
-              itemsVat + deliveryVat;
-
-          const finalInc =
-              finalExcl + finalVat;
-
-          document.getElementById("total-excl").textContent =
-              "R" + money(finalExcl);
-
-          document.getElementById("total-vat").textContent =
-              "R" + money(finalVat);
-
-          document.getElementById("total-inc").textContent =
-              "R" + money(finalInc);
-
-          updateTradeAssist(finalInc);
-      }
-
-        function calculateRow(tr, source = "percent") {
-          const qty = parseFloat(tr.querySelector('[name$="-quantity"]')?.value || "0");
-          const unitExcl = parseFloat(tr.querySelector('[name$="-unit_price_excl"]')?.value || "0");
-          const vatPct = parseFloat(tr.querySelector('[name$="-vat_percent"]')?.value || "0");
-                    const randField = tr.querySelector(".discount-rand-field");
-          const percentField = tr.querySelector(".discount-percent-field");
-          const storedDiscount = tr.querySelector('[name$="-discount_excl"]');
-
-          let discountExcl = parseFloat(storedDiscount?.value || "0");
-          if (source === "rand") {
-              discountExcl = Math.max(0, parseFloat(randField?.value || "0"));
-              if (unitExcl > 0) discountExcl = Math.min(discountExcl, unitExcl);
-              if (percentField) percentField.value = unitExcl > 0 ? money(discountExcl / unitExcl * 100) : "0.00";
-          } else if (source === "percent") {
-              const pct = Math.min(100, Math.max(0, parseFloat(percentField?.value || "0")));
-              discountExcl = unitExcl * pct / 100;
-              if (randField) randField.value = money(discountExcl);
-          } else {
-              if (unitExcl > 0 && discountExcl > 0) {
-                  if (percentField) percentField.value = money(discountExcl / unitExcl * 100);
-                  if (randField) randField.value = money(discountExcl);
-              } else {
-                  if (percentField) percentField.value = "0.00";
-                  if (randField) randField.value = "0.00";
-              }
-          }
-
-          if (storedDiscount) storedDiscount.value = money(discountExcl);
-
-          const netExcl = Math.max(0, unitExcl - discountExcl) * qty;
-          const vatAmount = netExcl * vatPct / 100;
-          const lineInc = netExcl + vatAmount;
-          const vatEl = tr.querySelector(".vat-amount");
-          const totalEl = tr.querySelector(".line-total");
-          if (vatEl) vatEl.textContent = money(vatAmount);
-          if (totalEl) totalEl.textContent = money(lineInc);
-          calculateTotals();
-      }
+            if (storedDiscount) storedDiscount.value = money(discount);
+            const lineExcl = Math.max(0, unit - discount) * qty;
+            const vat = lineExcl * vatPct / 100;
+            const lineInc = lineExcl + vat;
+            const vatEl = tr.querySelector(".vat-amount");
+            const totalEl = tr.querySelector(".line-total");
+            if (vatEl) vatEl.textContent = money(vat);
+            if (totalEl) totalEl.textContent = money(lineInc);
+            calculateTotals();
+        }
 
         function applyProductPricing(tr) {
             const product = tr.querySelector('[name$="-product"]');
@@ -2393,7 +2352,6 @@
             const option = product.options[product.selectedIndex];
             if (!option || !option.value) return;
 
-            // unit_price_excl remains exclusive of VAT throughout.
             const price = option.dataset.priceExcl || "0.00";
             const vat = option.dataset.vatPercent || "0.00";
 
@@ -2422,17 +2380,8 @@
                 const opt = document.createElement("option");
                 opt.value = p.id;
                 opt.textContent = p.text;
-                // Keep the product's exclusive price in unit_price_excl.
-                // calculateRow() adds VAT once for display and totals.
-                const priceExcl = parseFloat(p.price_excl || "0");
-                const vatPercent = parseFloat(p.vat_percent || "0");
-
-                opt.dataset.priceExcl = Number.isFinite(priceExcl)
-                    ? priceExcl.toFixed(2)
-                    : "0.00";
-                opt.dataset.vatPercent = Number.isFinite(vatPercent)
-                    ? vatPercent.toFixed(2)
-                    : "0.00";
+                opt.dataset.priceExcl = p.price_excl || "0.00";
+                opt.dataset.vatPercent = p.vat_percent || "0.00";
                 select.appendChild(opt);
             });
 
@@ -2469,11 +2418,13 @@
                 setOptions(productSelect, data.results || [], keepValue, previousText);
 
                 const tr = productSelect.closest("tr");
+
                 if (keepValue && tr) {
                     applyProductPricing(tr);
                 }
 
-            } catch {
+            } catch (e) {
+                console.error("Product loading failed:", e);
                 setOptions(productSelect, [], keepValue, previousText);
             }
 
@@ -2483,41 +2434,39 @@
         function wireRow(tr) {
             const cat = tr.querySelector('[name$="-category"]');
             const prod = tr.querySelector('[name$="-product"]');
-
             const qty = tr.querySelector('[name$="-quantity"]');
-            const disc = tr.querySelector('[name$="-discount_excl"]');
-            const discRand = tr.querySelector('.discount-rand-field');
-            const discPercent = tr.querySelector('.discount-percent-field');
+            const discRand = tr.querySelector(".discount-rand-field");
+            const discPercent = tr.querySelector(".discount-percent-field");
             const unit = tr.querySelector('[name$="-unit_price_excl"]');
             const vat = tr.querySelector('[name$="-vat_percent"]');
+            const deleteBox = tr.querySelector('[name$="-DELETE"]');
 
             if (unit) unit.readOnly = true;
             if (vat) vat.readOnly = true;
-
-            if (qty) qty.addEventListener("input", () => calculateRow(tr, "hydrate"));
+            if (qty) qty.addEventListener("input", () => calculateRow(tr));
             if (discRand) discRand.addEventListener("input", () => calculateRow(tr, "rand"));
             if (discPercent) discPercent.addEventListener("input", () => calculateRow(tr, "percent"));
+            if (deleteBox) deleteBox.addEventListener("change", () => {
+                tr.classList.toggle("text-muted", deleteBox.checked);
+                calculateTotals();
+            });
 
             if (cat && prod) {
                 cat.addEventListener("change", () => {
                     prod.value = "";
-
-                    if (cat.value) {
-                        loadProducts(cat.value, prod, false);
-                    } else {
-                        setOptions(prod, []);
-                    }
-
+                    if (cat.value) loadProducts(cat.value, prod, false);
+                    else setOptions(prod, []);
+                    if (unit) unit.value = "";
+                    if (vat) vat.value = "0.00";
+                    if (discRand) discRand.value = "0.00";
+                    if (discPercent) discPercent.value = "0.00";
+                    const storedDiscount = tr.querySelector('[name$="-discount_excl"]');
+                    if (storedDiscount) storedDiscount.value = "0.00";
                     calculateRow(tr);
                 });
 
-                prod.addEventListener("change", () => {
-                    applyProductPricing(tr);
-                });
-
-                if (cat.value) {
-                    loadProducts(cat.value, prod, true);
-                }
+                prod.addEventListener("change", () => applyProductPricing(tr));
+                if (cat.value) loadProducts(cat.value, prod, true);
             }
 
             calculateRow(tr);
